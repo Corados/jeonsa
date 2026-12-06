@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Jeonsa icon">
+  <rect width="128" height="128" rx="28" fill="#1c1c1e"/>
+  <rect x="18" y="46" width="92" height="36" rx="18" fill="#2c2c2e" stroke="#48484a" stroke-width="2"/>
+  <circle cx="38" cy="64" r="8" fill="#ff453a"/>
+  <g fill="#f2f2f7">
+    <rect x="56" y="58" width="5" height="12" rx="2.5"/>
+    <rect x="66" y="52" width="5" height="24" rx="2.5"/>
+    <rect x="76" y="56" width="5" height="16" rx="2.5"/>
+    <rect x="86" y="60" width="5" height="8" rx="2.5"/>
+  </g>
+</svg>

@@ -1,81 +1,333 @@
-# Jeonsa (전사)
+<h1 align="center"><img src="docs/images/icon.svg" alt="" width="56" style="vertical-align: middle;">&nbsp; Jeonsa: The Always-On Transcriber That Never Leaves Your Mac</h1>
 
-An always-on transcription app for macOS. Leave it running and it keeps a written record of what you say and of the other side of your calls, as plain Markdown files on your Mac.
+<p align="center">
+  <strong>Leave it running. Everything you say, and the other side of your calls, becomes plain text on your Mac.🎙️📝<br>
+  No bot joins your meeting, nothing is uploaded, and no AI bill arrives — your own assistant reads the files later.</strong>
+</p>
 
-Speech is turned into text on-device with Apple's SpeechAnalyzer. Jeonsa never sends audio or text anywhere and never calls an AI service. The files are meant to be read later by whatever assistant you already use: open the folder in Claude Code and ask it to "summarize what we said between 14:10 and 14:20".
+<p align="center">
+  <a href="#-roadmap"><img src="https://img.shields.io/badge/Status-early_·_v0.1_in_progress-orange?style=for-the-badge" alt="Status"></a>
+  <a href="#-how-its-different"><img src="https://img.shields.io/badge/On--device-No_Server_·_No_API_Key-6366F1?style=for-the-badge" alt="On-device"></a>
+  <a href="#-quick-start"><img src="https://img.shields.io/badge/Runs_on-macOS_26+-14B8A6?style=for-the-badge" alt="macOS 26+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License"></a>
+</p>
 
-The name is a Korean pun: 전사 (*jeonsa*) means both "transcription" and "warrior".
+<p align="center">
+  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+  <img src="https://img.shields.io/badge/SwiftUI_·_AppKit-native-0A84FF?logo=apple&logoColor=white" alt="SwiftUI · AppKit">
+  <img src="https://img.shields.io/badge/SpeechAnalyzer-on--device-000000?logo=apple&logoColor=white" alt="SpeechAnalyzer">
+  <img src="https://img.shields.io/badge/Core_Audio-process_taps-8E8E93" alt="Core Audio taps">
+  <img src="https://img.shields.io/badge/languages-11-success" alt="11 languages">
+  <img src="https://img.shields.io/badge/dependencies-none-success" alt="No dependencies">
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome">
+</p>
 
-> Early days. Capture, transcription, language selection and the floating control are in place. Saving audio, splitting the transcript into conversations and telling speakers apart are next.
+<p align="center">
+  <strong>English</strong> | <a href="README.ko.md">한국어</a>
+</p>
 
-## Requirements
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Jeonsa's floating pill, a daily transcript file, and an assistant summarizing a time range from that file" width="860">
+</p>
 
-- macOS 26 or later
-- Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not needed.
+> ⚔️ **About the name.** 전사 (*jeonsa*) is Korean for both **"transcription"** and **"warrior"**. Jeonsa is the small warrior that stands guard over what you said, so you don't have to remember it.
 
-Tested on Apple silicon only.
+---
 
-## Build and run
+## 📰 News
+
+- **2026-12-06** 🚀 **First version is up.** Microphone and call audio capture, on-device transcription in 11 languages with automatic language selection, the floating pill, and Settings.
+
+---
+
+## 🤔 Why Jeonsa?
+
+Decisions get made out loud — in a call, in a meeting, or talking to yourself while you work — and then they are gone. The next day you rebuild the context from memory. The same walls keep coming up:
+
+| # | Pain | What Jeonsa does |
+|:-:|------|------------------|
+| 1 | **Spoken decisions vanish** — nobody wrote down "let's push login to next week". | Everything said is written to a file with a timestamp, the moment it is said. |
+| 2 | **You only record what you planned to record** — the important thing was said in the call you didn't think mattered. | It is always on. There is nothing to remember to start. |
+| 3 | **Only your half is captured** — a microphone recording misses the person on the other end. | Call audio is captured separately and labelled `Them`, next to your own `Me`. |
+| 4 | **Recorders send your voice to a server** — and bill you for the summary. | Speech becomes text on your Mac. The app makes no network requests of its own. |
+| 5 | **A summary is the only thing you get** — you can't ask a different question later. | You keep the raw transcript. Ask any assistant anything, about any time range, whenever you want. |
+
+> **Most recorders hand you a summary of a meeting. Jeonsa hands your assistant the whole day.**
+
+---
+
+## 🥊 How It's Different
+
+| | What | Why it matters |
+|---|---|---|
+| **1. Record first, decide later** | Jeonsa does not summarize, tag or organize. It writes lines like `[14:10:23] Me: …` to one Markdown file per day. | You don't know in advance which conversation will matter. A complete, searchable record lets you decide afterwards. |
+| **2. Nothing leaves the Mac** | Transcription uses Apple's on-device SpeechAnalyzer. No account, no server, no telemetry, no error reporting. | A microphone that is always on is only acceptable if what it hears stays with you. |
+| **3. Bring your own assistant** | There is no AI inside. Open the folder in Claude Code, or any tool that reads files, and ask *"what did we decide between 14:10 and 14:20?"* | No API key and no per-minute cost. You use the assistant you already pay for, and only on the parts you care about. |
+
+**What Jeonsa deliberately does *not* do:** join calls as a bot · upload audio · produce summaries or action items by itself · sync between devices.
+
+---
+
+## ✨ Core Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🎙️ 1. Both Sides of the Conversation
+The microphone is transcribed as `Me` and system audio as `Them`. Call audio is picked up only while another app is using the microphone — that is how Jeonsa knows a call is on — so music and videos stay out of the transcript.
+
+</td>
+<td width="50%" valign="top">
+
+### 🌐 2. Several Languages at Once
+Turn on up to five of 11 languages. Jeonsa transcribes in all of them at the same time and keeps, for each thing said, the result with the highest confidence. Speak Korean, then English, and each line comes out in the right language.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 💊 3. A Pill That Shows It's Listening
+A translucent pill floats on screen: red dot while listening, growing while speech is heard, a phone icon while a call is transcribed. One button pauses, one opens the live transcript. Drag it anywhere, or hide it and use the menu bar icon.
+
+</td>
+<td valign="top">
+
+### 🔒 4. Built to Be Left On
+Pausing really releases the microphone, so the macOS recording indicator turns off. Recording pauses by itself when the screen locks or the Mac sleeps, so people nearby are not recorded while you are away.
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### 📄 5. Plain Files You Own
+One Markdown file per day in a folder you choose (`~/Desktop/Jeonsa/` by default). No database and no proprietary format: read it, grep it, put it in your notes app, or hand it to an assistant.
+
+</td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/pill.png" alt="The floating pill showing a red dot, the word Recording, a pause button and a transcript button" width="206">
+</p>
+
+---
+
+## 🔄 How It Works
+
+```mermaid
+flowchart LR
+    A["🗣️ You talk<br/>calls · meetings · thinking aloud"] --> B["🎙️ Jeonsa listens<br/>microphone + call audio"]
+    B --> C["🧠 On-device transcription<br/>best language per sentence"]
+    C --> D["📄 Daily Markdown file<br/>[time] Me / Them: text"]
+    D --> E["🤖 Your assistant reads it<br/>“summarize 14:10–14:20”"]
+```
+
+**Example.** At 14:10 you get on a call and agree to push the login work to next week and finish payments first. You never open a notes app. That evening you open the Jeonsa folder in Claude Code and type *"what did we decide in the 2 pm call?"* — it reads the lines stamped 14:10 to 14:20 in today's file and answers from what was actually said.
+
+---
+
+## 🚀 Quick Start
+
+**You need** macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not required. Tested on Apple silicon only.
 
 ```sh
+git clone https://github.com/Corados/jeonsa.git
+cd jeonsa
 ./build.sh
 open build/Jeonsa.app
 ```
 
-A welcome window explains what Jeonsa will ask for, and nothing is recorded until you press **Start Recording**. macOS then asks for the microphone, for system audio (to hear calls) and for the folder transcripts are saved in.
+**Jeonsa starts recording as soon as it opens.** The first time, macOS asks for three permissions:
 
-`build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
+| Permission | Why | If you decline |
+|---|---|---|
+| **Microphone** | To transcribe what you say. | Jeonsa cannot work. It shows what is wrong and a button to open System Settings. |
+| **System Audio Recording** | To transcribe the other side of your calls. | Only your own voice is transcribed. You can also set call audio to "Never" in Settings. |
+| **Desktop folder** | Transcripts are saved to `~/Desktop/Jeonsa/` by default. | Transcripts go to `~/Library/Application Support/Jeonsa/` and the app tells you. Pick another folder in Settings. |
 
-## Using it
+**Then:**
 
-A translucent pill floats on screen and a waveform icon sits in the menu bar.
+- **Pause or resume** with the button on the pill, or from the waveform icon in the menu bar.
+- **See the live transcript** with the pill's second button.
+- **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
+- **Quit** from the menu bar icon.
 
-- A red dot means Jeonsa is listening. It grows while speech is being heard, and a phone icon appears while a call is being transcribed.
-- The pill's buttons pause or resume recording and open the live transcript. Pausing releases the microphone, so the macOS recording indicator turns off.
-- Recording pauses by itself while the screen is locked or the Mac is asleep, and resumes when you are back.
-- Drag the pill anywhere. Hide it from its context menu or from Settings; the menu bar icon stays.
-
-Transcripts are saved to `~/Desktop/Jeonsa/transcripts/` by default, one file per day:
+Your transcripts look like this, one file per day in `transcripts/`:
 
 ```
 [14:10:23] Me: Let's move the login work to next week.
 [14:10:31] Them: Agreed, payments should come first.
 ```
 
-`Me` is the microphone and `Them` is system audio. By default system audio is transcribed only while another app is using the microphone, which is how Jeonsa tells that a call is in progress, so music and videos stay out of the transcript. Settings can change that to always or never.
+> `build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
 
-## Languages
+---
 
-English, Korean, Japanese, Chinese (Simplified and Traditional), Cantonese, Spanish, French, German, Italian and Portuguese. Up to five can be on at once; Jeonsa starts with the languages your Mac is set to.
+## 🌐 Languages
 
-The speech engine has a separate model for each language. With several languages on, Jeonsa transcribes in all of them at the same time and keeps, for each thing said, the result with the highest confidence. Measured with synthesized speech in English, Korean, Japanese, Chinese and Spanish:
+English · 한국어 · 日本語 · 中文（简体） · 中文（繁體） · 粵語 · Español · Français · Deutsch · Italiano · Português
+
+Up to five can be on at once, and Jeonsa starts with the languages your Mac is set to. Apple's engine has a separate model for each language, so Jeonsa runs every selected language side by side and picks a winner per sentence. Measured with synthesized speech in English, Korean, Japanese, Chinese and Spanish:
 
 | Situation | Result |
-|---|---|
-| One language throughout | Accurate in all five |
-| A different language each sentence, with a pause between | Right language chosen, accurate |
-| A different language each sentence, half a second apart | Right language chosen; one sentence picked up fragments of its neighbours |
-| Short sentences switching language with almost no pause | Sentences dropped or garbled |
-| Another language inside a sentence | The foreign phrase is dropped or spelled out phonetically |
+|---|:-:|
+| One language throughout | ✅ accurate in all five |
+| A different language each sentence, with a pause between | ✅ right language, accurate |
+| A different language each sentence, half a second apart | △ right language; one sentence picked up fragments of its neighbours |
+| Short sentences switching language with almost no pause | ❌ sentences dropped or garbled |
+| Another language inside one sentence | ❌ the foreign phrase is dropped or spelled out phonetically |
 
-Mixing languages inside one sentence is a limit of per-language models, not something Jeonsa can fix by choosing better. Turning on only the languages you actually speak gives the best results.
+<sub>✅ works · △ partly · ❌ does not work. These results come from synthesized voices, not from a study with real speakers. Turn on only the languages you actually speak: fewer is more accurate.</sub>
 
-## Checking it works
+---
+
+## 🧱 Architecture
+
+Two audio sources, one pipeline each, one file. Everything runs inside the app on your Mac.
+
+```mermaid
+flowchart TB
+    subgraph Mac["💻 Your Mac (everything stays here)"]
+        direction TB
+        Mic["🎙️ Microphone<br/>AVAudioEngine · echo cancellation during calls"]
+        Sys["🔊 System audio<br/>Core Audio process tap"]
+        Call{"📞 Is another app<br/>using the microphone?"}
+
+        subgraph Pipeline["Transcriber (one per source)"]
+            direction LR
+            Gate["Loudness gate<br/>skips silence"] --> Engine["SpeechAnalyzer<br/>one model per language"] --> Contest["Contest<br/>highest confidence wins"]
+        end
+
+        Store[("📄 TranscriptStore<br/>transcripts/YYYY-MM-DD.md")]
+        UI["💊 Pill · menu bar · Settings"]
+
+        Mic --> Pipeline
+        Sys --> Call -- "yes" --> Pipeline
+        Pipeline -- "Me / Them lines" --> Store
+        UI -. "pause · languages · folder" .-> Pipeline
+    end
+
+    Store --> Assistant[["🤖 Any tool that reads files<br/>Claude Code · your editor · grep"]]
+```
+
+- **Silence never reaches the speech engine.** A loudness gate with half a second of pre-roll opens on speech and closes 1.5 seconds after it stops, which is what keeps an always-on app cheap.
+- **Timestamps survive the gaps.** Each buffer carries its position on the source's timeline, so skipping silence does not shift later lines.
+- **No speaker bleed.** On a speaker call your microphone also hears the other side. While call audio is captured, macOS echo cancellation is on and the microphone's threshold rises while the other side is audible.
+
+---
+
+## 📂 Project Structure
+
+```text
+jeonsa/
+├── Sources/Jeonsa/
+│   ├── main.swift          # entry point · `--file` mode used by check.sh
+│   ├── App.swift           # pill window, menu bar item, windows, lock & sleep
+│   ├── Model.swift         # settings, transcript file, app state
+│   ├── Views.swift         # pill, transcript window, settings (SwiftUI)
+│   ├── Capture.swift       # microphone, system audio tap, call detection, log
+│   └── Transcriber.swift   # gate, SpeechAnalyzer, language contest
+├── docs/images/            # README images
+├── Info.plist              # bundle identity and permission texts
+├── Package.swift           # SwiftPM, no dependencies
+├── build.sh                # builds and signs build/Jeonsa.app
+├── check.sh                # end-to-end check of the transcription path
+└── README.md · README.ko.md · LICENSE
+```
+
+**Checking it works**
 
 ```sh
 ./check.sh
 ```
 
-Feeds synthesized speech through the transcription path and checks the text, the timestamps and the language selection. It needs the Yuna, Samantha, Kyoko, Tingting and Mónica system voices. Microphone and system audio capture need permissions, so check those by running the app.
+Feeds synthesized speech through the real transcription path and checks the text, the timestamps and the language selection. It takes about a minute and needs the Yuna, Samantha, Kyoko, Tingting and Mónica system voices. Microphone and system audio capture need permissions, so check those by running the app.
 
-A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture state and CPU use and never contains transcript text.
+A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture state and CPU use and **never contains transcript text**.
 
-## Good to know
+---
 
-- Recording other people can require their consent. Check the rules where you live.
-- On a call played through speakers, the other side also reaches your microphone. While call audio is being captured, Jeonsa turns on macOS echo cancellation so the same words are not written twice. This uses noticeably more CPU, which is why it is on only during calls.
-- If the save folder cannot be written, transcripts go to `~/Library/Application Support/Jeonsa/` and the app tells you.
+## 📍 Roadmap
 
-## License
+**v0.1 goal:** one complete loop — *leave it on → talk → ask an assistant about a time range and get a correct answer.*
 
-MIT. See [LICENSE](LICENSE).
+- [x] Microphone and system audio capture, transcribed on-device
+- [x] Call detection, echo cancellation during calls
+- [x] 11 languages, up to five at once with automatic selection
+- [x] Floating pill, menu bar item, Settings
+- [x] Real pause, auto-pause on lock and sleep
+- [ ] Keep the audio for a grace period, with a "keep this conversation" action
+- [ ] Split the transcript into conversations with a heading for each
+- [ ] Tell speakers apart when several people share one source
+- [ ] Write a guide file in the folder so an assistant knows the layout without being told
+- [ ] Global shortcut for pause, launch at login, stay awake during a conversation
+
+<details>
+<summary><strong>Later</strong></summary>
+
+- A second pass with a multilingual model over the saved audio, to fix sentences that mix languages
+- A small character that roams the screen and runs while you talk
+- Localized interface
+
+</details>
+
+---
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Good places to start: testing with real speech in a language you speak, making call detection smarter than "another app is using the microphone", and anything on the roadmap.
+
+Please run `./check.sh` before opening a pull request, and say what you tested by hand: capture cannot be checked automatically.
+
+---
+
+## ❓ FAQ
+
+<details>
+<summary><strong>Does anything leave my Mac?</strong></summary>
+
+No audio and no text. Jeonsa has no server, no account, no analytics and no error reporting, and the app makes no network requests of its own. The one exception belongs to macOS: the first time you use a language, the system downloads Apple's speech model for it.
+</details>
+
+<details>
+<summary><strong>Will it drain my battery?</strong></summary>
+
+On the one Apple silicon Mac it was measured on, the app used about 1–2% of a CPU core while listening to silence. During calls, echo cancellation raises that to roughly 15%, which is why it is on only then. Transcription itself runs in a macOS system process and costs more while people are actually speaking; that part has not been measured.
+</details>
+
+<details>
+<summary><strong>Is it OK to record people?</strong></summary>
+
+That depends on where you are. Some places let you record a conversation you are part of, others require everyone's consent. Check the rules where you live, and tell people when it is the right thing to do. Jeonsa pauses when your screen locks so it does not record a room you have left.
+</details>
+
+<details>
+<summary><strong>Why are there no summaries built in?</strong></summary>
+
+A built-in summary means an API key, a cost per minute and one fixed question asked of every conversation. Plain files let you ask whatever you need, later, with the assistant you already use.
+</details>
+
+<details>
+<summary><strong>I mix two languages in one sentence. Will that work?</strong></summary>
+
+Not well. Each language has its own model, and a model drops or misspells words from another language. Switching language between sentences, with a short pause, works. A second pass with a multilingual model is on the roadmap.
+</details>
+
+<details>
+<summary><strong>Does it transcribe my music and videos?</strong></summary>
+
+Not by default. System audio is transcribed only while another app is using the microphone. If you set call audio to "Always", everything your Mac plays is transcribed.
+</details>
+
+---
+
+## 📄 License
+
+[MIT](LICENSE) — use it, change it and share it, for any purpose. Keep the license notice.
+
+<p align="center">
+  <sub>Made for people who think out loud. ⭐ Star it if it remembers something for you.</sub>
+</p>

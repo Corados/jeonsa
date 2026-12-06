@@ -73,11 +73,6 @@ enum Settings {
         set { UserDefaults.standard.set(newValue, forKey: "showPill") }
     }
 
-    /// True once the user has gone through the welcome window and chosen to start. Nothing records before that.
-    static var setUp: Bool {
-        get { UserDefaults.standard.bool(forKey: "setUp") }
-        set { UserDefaults.standard.set(newValue, forKey: "setUp") }
-    }
 }
 
 /// Appends lines to the day's transcript file. Safe to call from any thread.
@@ -140,7 +135,7 @@ final class Meters: ObservableObject {
 
 @MainActor
 final class AppModel: ObservableObject {
-    enum Phase { case setup, starting, recording, failed }
+    enum Phase { case starting, recording, failed }
     enum Problem { case microphoneDenied, other }
 
     @Published private(set) var phase = Phase.starting
@@ -193,7 +188,6 @@ final class AppModel: ObservableObject {
     /// Two or three words for the pill and the menu.
     var headline: String {
         switch phase {
-        case .setup: "Set up Jeonsa"
         case .starting: "Starting…"
         case .failed: problem == .microphoneDenied ? "Microphone access needed" : "Needs attention"
         case .recording: paused ? "Paused" : "Recording"
@@ -203,7 +197,6 @@ final class AppModel: ObservableObject {
     /// A full sentence for tooltips and the transcript window.
     var explanation: String {
         switch phase {
-        case .setup: "Jeonsa is not recording yet. Finish setup to start."
         case .starting, .failed: detail
         case .recording:
             if pausedBySystem { "Paused while the screen is locked or the Mac is asleep." }
@@ -224,18 +217,9 @@ final class AppModel: ObservableObject {
 
     // MARK: Lifecycle
 
-    /// Called once at launch. Recording begins only if the user has completed setup before.
+    /// Called once at launch. Recording starts right away.
     func launch() async {
-        if Settings.setUp {
-            await start()
-        } else {
-            phase = .setup
-        }
-    }
-
-    func finishSetup() {
-        Settings.setUp = true
-        Task { await start() }
+        await start()
     }
 
     func retry() {
@@ -277,7 +261,6 @@ final class AppModel: ObservableObject {
 
     /// Rebuilds the transcription path after a setting changes. Changes made in quick succession are applied in order.
     private func restart() {
-        guard phase != .setup else { return }
         let previous = restarting
         restarting = Task {
             await previous?.value

@@ -1,11 +1,9 @@
-import AVFoundation
 import SwiftUI
 
 /// The translucent pill that floats on screen: shows whether Jeonsa is listening and pauses or resumes it.
 struct PillView: View {
     @ObservedObject var model: AppModel
     let showTranscript: () -> Void
-    let showWelcome: () -> Void
     let showSettings: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -47,8 +45,6 @@ struct PillView: View {
     /// State is carried by shape as well as colour, so it reads without colour vision.
     @ViewBuilder private var indicator: some View {
         switch model.phase {
-        case .setup:
-            Circle().strokeBorder(.secondary, lineWidth: 1.5).frame(width: 10, height: 10)
         case .starting:
             ProgressView().controlSize(.small)
         case .failed:
@@ -69,8 +65,6 @@ struct PillView: View {
 
     @ViewBuilder private var controls: some View {
         switch model.phase {
-        case .setup:
-            iconButton("arrow.right.circle.fill", "Set up Jeonsa", action: showWelcome)
         case .starting:
             EmptyView()
         case .failed:
@@ -94,96 +88,9 @@ struct PillView: View {
     }
 }
 
-/// Shown on first launch. Explains what Jeonsa does and what it will ask for; nothing records until Start.
-struct WelcomeView: View {
-    @ObservedObject var model: AppModel
-    let showSettings: () -> Void
-    let done: () -> Void
-    @State private var microphone = AVCaptureDevice.authorizationStatus(for: .audio)
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Welcome to Jeonsa").font(.title2.bold())
-                Text("Jeonsa keeps a written record of what you say and of the other side of your calls. Speech is turned into text on this Mac and saved as plain files. Nothing is sent anywhere.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            VStack(spacing: 0) {
-                row("mic.fill", "Microphone", "Needed to transcribe what you say.") {
-                    switch microphone {
-                    case .authorized:
-                        Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                    case .notDetermined:
-                        Button("Allow…") {
-                            Task {
-                                _ = await AVCaptureDevice.requestAccess(for: .audio)
-                                microphone = AVCaptureDevice.authorizationStatus(for: .audio)
-                            }
-                        }
-                    default:
-                        Button("Open System Settings") { openMicrophoneSettings() }
-                    }
-                }
-                Divider()
-                row("phone.fill", "Call audio", "Transcribes the other side of a call. macOS will ask to record system audio.") {
-                    Picker("Call audio", selection: $model.callAudio) {
-                        ForEach(CallAudio.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                Divider()
-                row("globe", "Languages", model.languageSummary) {
-                    Button("Change…", action: showSettings)
-                }
-                Divider()
-                row("folder.fill", "Saved to", displayPath(model.root)) {
-                    Button("Change…") { chooseFolder(for: model) }
-                }
-            }
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
-
-            Text("Recording other people can require their consent. Check the rules where you live.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-
-            HStack {
-                Spacer()
-                Button("Start Recording") {
-                    model.finishSetup()
-                    done()
-                }
-                .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-            }
-        }
-        .padding(24)
-        .frame(width: 520)
-    }
-
-    private func row(_ symbol: String, _ title: String, _ caption: String, @ViewBuilder trailing: () -> some View) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: symbol).frame(width: 22).foregroundStyle(.secondary).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(caption).font(.footnote).foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 12)
-            trailing()
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-    }
-}
-
 /// The live transcript, with the state of each input and anything that needs the user's attention.
 struct TranscriptView: View {
     @ObservedObject var model: AppModel
-    let showWelcome: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -207,10 +114,6 @@ struct TranscriptView: View {
                 banner("exclamationmark.triangle.fill", .orange, model.explanation) {
                     if model.problem == .microphoneDenied { Button("Open System Settings") { openMicrophoneSettings() } }
                     Button("Try Again") { model.retry() }
-                }
-            } else if model.phase == .setup {
-                banner("hand.wave.fill", .accentColor, "Finish setup to start recording.") {
-                    Button("Set Up…", action: showWelcome)
                 }
             } else if let notice = model.notice {
                 banner("info.circle.fill", .secondary, notice) {}

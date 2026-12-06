@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" role="img" aria-label="Jeonsa's floating pill, a daily transcript file, and an assistant summarizing a time range from that file">
+  <defs>
+    <style>
+      .ui { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect width="860" height="340" rx="18" fill="#111113"/>
+
+  <!-- the floating pill -->
+  <text x="40" y="52" class="ui" font-size="13" fill="#8e8e93" letter-spacing="1">1 · LEAVE IT ON</text>
+  <rect x="40" y="72" width="212" height="46" rx="23" fill="#2c2c2e" stroke="#48484a"/>
+  <circle cx="66" cy="95" r="6.5" fill="#ff453a"/>
+  <text x="84" y="100" class="ui" font-size="15" font-weight="600" fill="#f2f2f7">Recording</text>
+  <rect x="181" y="86" width="5" height="18" rx="1.5" fill="#f2f2f7"/>
+  <rect x="190" y="86" width="5" height="18" rx="1.5" fill="#f2f2f7"/>
+  <g fill="#f2f2f7"><rect x="215" y="87" width="20" height="2.6" rx="1.3"/><rect x="215" y="93.7" width="14" height="2.6" rx="1.3"/><rect x="215" y="100.4" width="18" height="2.6" rx="1.3"/></g>
+  <text x="40" y="150" class="ui" font-size="13" fill="#aeaeb2">Your microphone and the other</text>
+  <text x="40" y="168" class="ui" font-size="13" fill="#aeaeb2">side of your calls, transcribed</text>
+  <text x="40" y="186" class="ui" font-size="13" fill="#aeaeb2">on this Mac. Nothing uploaded.</text>
+
+  <!-- the transcript file -->
+  <text x="300" y="52" class="ui" font-size="13" fill="#8e8e93" letter-spacing="1">2 · IT WRITES PLAIN FILES</text>
+  <rect x="300" y="72" width="520" height="118" rx="12" fill="#1c1c1e" stroke="#3a3a3c"/>
+  <text x="318" y="98" class="mono" font-size="12" fill="#8e8e93">transcripts/2026-12-06.md</text>
+  <text x="318" y="124" class="mono" font-size="13" fill="#f2f2f7"><tspan fill="#8e8e93">[14:10:23]</tspan> <tspan fill="#64d2ff">Me:</tspan> Let's move the login work to next week.</text>
+  <text x="318" y="146" class="mono" font-size="13" fill="#f2f2f7"><tspan fill="#8e8e93">[14:10:31]</tspan> <tspan fill="#ffd60a">Them:</tspan> Agreed, payments should come first.</text>
+  <text x="318" y="168" class="mono" font-size="13" fill="#f2f2f7"><tspan fill="#8e8e93">[14:10:40]</tspan> <tspan fill="#64d2ff">Me:</tspan> 그럼 금요일까지 테스트 끝낼게요.</text>
+
+  <!-- the assistant -->
+  <text x="40" y="238" class="ui" font-size="13" fill="#8e8e93" letter-spacing="1">3 · ASK ANY ASSISTANT, LATER</text>
+  <rect x="40" y="256" width="780" height="58" rx="12" fill="#1c1c1e" stroke="#3a3a3c"/>
+  <text x="58" y="281" class="mono" font-size="13" fill="#30d158">&gt;</text>
+  <text x="74" y="281" class="mono" font-size="13" fill="#f2f2f7">Summarize what we decided between 14:10 and 14:20.</text>
+  <text x="74" y="301" class="mono" font-size="13" fill="#aeaeb2">Login moves to next week. Payments first. Testing done by Friday.</text>
+</svg>

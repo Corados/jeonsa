@@ -21,13 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         observation = model.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }
         Task {
             await model.launch()
-            if model.phase == .setup { showWelcome() }
-            // `--show transcript,settings,welcome` opens windows at launch, for checking the interface.
+            // `--show transcript,settings` opens windows at launch, for checking the interface.
             if let index = CommandLine.arguments.firstIndex(of: "--show"), index + 1 < CommandLine.arguments.count {
                 let names = CommandLine.arguments[index + 1].split(separator: ",")
                 if names.contains("transcript") { showTranscript() }
                 if names.contains("settings") { showSettings() }
-                if names.contains("welcome") { showWelcome() }
             }
         }
     }
@@ -37,7 +35,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func makePill() {
         let content = NSHostingView(rootView: PillView(model: model,
                                                        showTranscript: { [weak self] in self?.showTranscript() },
-                                                       showWelcome: { [weak self] in self?.showWelcome() },
                                                        showSettings: { [weak self] in self?.showSettings() }))
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: content.fittingSize),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -79,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusSymbol: String {
         switch model.phase {
         case .failed: "exclamationmark.triangle"
-        case .setup, .starting: "waveform.badge.ellipsis"
+        case .starting: "waveform.badge.ellipsis"
         case .recording: model.paused ? "pause.circle" : "waveform"
         }
     }
@@ -98,8 +95,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(withTitle: model.headline, action: nil, keyEquivalent: "").isEnabled = false
         menu.addItem(.separator())
         switch model.phase {
-        case .setup:
-            add("Set Up Jeonsa…", #selector(showWelcome), to: menu)
         case .failed:
             add("Show What Is Wrong…", #selector(showTranscript), to: menu)
         case .starting:
@@ -134,20 +129,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func showTranscript() {
         present("transcript", title: "Jeonsa", resizable: true) {
-            TranscriptView(model: model, showWelcome: { [weak self] in self?.showWelcome() })
+            TranscriptView(model: model)
         }
     }
 
     @objc private func showSettings() {
         present("settings", title: "Jeonsa Settings", resizable: false) { SettingsView(model: model) }
-    }
-
-    @objc private func showWelcome() {
-        present("welcome", title: "Welcome", resizable: false) {
-            WelcomeView(model: model,
-                        showSettings: { [weak self] in self?.showSettings() },
-                        done: { [weak self] in self?.windows["welcome"]?.close() })
-        }
     }
 
     private func present(_ key: String, title: String, resizable: Bool, @ViewBuilder content: () -> some View) {
