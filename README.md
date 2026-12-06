@@ -26,6 +26,14 @@
   <strong>English</strong> | <a href="README.ko.md">한국어</a>
 </p>
 
+## ⚡ Install
+
+```sh
+brew install --cask corados/tap/jeonsa
+```
+
+Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/jeonsa/releases/latest), unzip it and move `Jeonsa.app` to Applications. Needs an Apple silicon Mac with macOS 26 or later. To build it yourself, see [Quick Start](#-quick-start).
+
 <p align="center">
   <img src="docs/images/banner.svg" alt="Jeonsa's floating pill, a daily transcript file, and an assistant summarizing a time range from that file" width="860">
 </p>
@@ -163,7 +171,7 @@ flowchart LR
 
 ## 🚀 Quick Start
 
-**Download the Mac app.** When a build is available in [GitHub Releases](https://github.com/Corados/jeonsa/releases), download `Jeonsa-macOS-arm64.zip` under **Assets**, unzip it, and move `Jeonsa.app` to Applications. The download requires an Apple silicon Mac with macOS 26 or later.
+**Install** with Homebrew or the Releases download, as shown in [Install](#-install).
 
 **Build from source.** Use macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Tested on Apple silicon.
 

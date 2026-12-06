@@ -26,6 +26,14 @@
   <a href="README.md">English</a> | <strong>한국어</strong>
 </p>
 
+## ⚡ 설치
+
+```sh
+brew install --cask corados/tap/jeonsa
+```
+
+또는 [Releases](https://github.com/Corados/jeonsa/releases/latest)에서 `Jeonsa-macOS-arm64.zip`을 내려받아 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮기세요. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다. 직접 빌드하려면 [빠른 시작](#-빠른-시작)을 보세요.
+
 <p align="center">
   <img src="docs/images/banner.svg" alt="Jeonsa의 떠 있는 타원, 날짜별 전사 파일, 그 파일에서 시간 범위를 요약하는 AI" width="860">
 </p>
@@ -163,7 +171,7 @@ flowchart LR
 
 ## 🚀 빠른 시작
 
-**Mac 앱 다운로드.** [GitHub Releases](https://github.com/Corados/jeonsa/releases)에 빌드가 올라오면 **Assets**에서 `Jeonsa-macOS-arm64.zip`을 내려받으세요. 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮겨 열면 됩니다. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다.
+**설치**는 Homebrew나 Releases 다운로드로 합니다. [설치](#-설치)를 보세요.
 
 **소스에서 빌드.** macOS 26 이상과 Xcode Command Line Tools(`xcode-select --install`)가 필요합니다. Apple Silicon Mac에서 시험했습니다.
 
