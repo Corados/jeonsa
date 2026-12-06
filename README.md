@@ -8,7 +8,7 @@
 <p align="center">
   <a href="#-roadmap"><img src="https://img.shields.io/badge/Status-early_·_v0.1_in_progress-orange?style=for-the-badge" alt="Status"></a>
   <a href="#-design-choices"><img src="https://img.shields.io/badge/On--device-No_Server_·_No_API_Key-6366F1?style=for-the-badge" alt="On-device"></a>
-  <a href="#-quick-start"><img src="https://img.shields.io/badge/Runs_on-macOS_26+-14B8A6?style=for-the-badge" alt="macOS 26+"></a>
+  <a href="#-install"><img src="https://img.shields.io/badge/Runs_on-macOS_26+-14B8A6?style=for-the-badge" alt="macOS 26+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License"></a>
 </p>
 
@@ -40,7 +40,7 @@
 brew install --cask corados/tap/jeonsa
 ```
 
-Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/jeonsa/releases/latest), unzip it and move `Jeonsa.app` to Applications. Needs an Apple silicon Mac with macOS 26 or later. To build it yourself, see [Quick Start](#-quick-start).
+Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/jeonsa/releases/latest), unzip it and move `Jeonsa.app` to Applications. Needs an Apple silicon Mac with macOS 26 or later. To build it yourself, see [Build from source](#build-from-source).
 
 ---
 
@@ -176,15 +176,6 @@ flowchart LR
 
 **Install** with Homebrew or the Releases download, as shown in [Install](#-install).
 
-**Build from source.** Use macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Tested on Apple silicon.
-
-```sh
-git clone https://github.com/Corados/jeonsa.git
-cd jeonsa
-./build.sh
-open build/Jeonsa.app
-```
-
 **Nothing is recorded until you press start.** Jeonsa opens with the pill showing *Ready*; press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time you do, macOS asks for three permissions:
 
 | Permission | Why | If you decline |
@@ -199,7 +190,7 @@ open build/Jeonsa.app
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
-- **Open at login** by moving Jeonsa to Applications and turning on *Open Jeonsa when you log in* in Settings.
+- **Open at login** by turning on *Open Jeonsa when you log in* in Settings. Jeonsa must be in Applications; Homebrew already puts it there.
 - **Quit** from the menu bar icon.
 
 Your transcripts look like this, one file per day in `transcripts/`:
@@ -210,10 +201,6 @@ Your transcripts look like this, one file per day in `transcripts/`:
 [14:10:23] Me: Let's move the login work to next week.
 [14:10:31] Them: Agreed, payments should come first.
 ```
-
-> `build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
-
-**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. After it succeeds, attach `build/Jeonsa-macOS-arm64.zip` to the GitHub Release for the commit you built.
 
 ---
 
@@ -335,6 +322,21 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 **Bug reports and fixes are always welcome**, no matter how small: a typo in the README, a wrong translation, or a crash. Open an issue, or send a pull request directly. Good places to start: testing with real speech in a language you speak, making call detection smarter than "another app is using the microphone", and anything on the roadmap.
 
 Please run `./check.sh` before opening a pull request, and say what you tested by hand: capture cannot be checked automatically.
+
+### Build from source
+
+Use macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Tested on Apple silicon.
+
+```sh
+git clone https://github.com/Corados/jeonsa.git
+cd jeonsa
+./build.sh
+open build/Jeonsa.app
+```
+
+> `build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
+
+**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. After it succeeds, attach `build/Jeonsa-macOS-arm64.zip` to the GitHub Release for the commit you built. Then update `version` and `sha256` in [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb) so Homebrew installs the new build.
 
 ---
 
