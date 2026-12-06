@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.jeonsa</string>
+    <key>CFBundleName</key>
+    <string>Jeonsa</string>
+    <key>CFBundleExecutable</key>
+    <string>Jeonsa</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>26.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Jeonsa uses the microphone to transcribe what you say.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Jeonsa listens to system audio to transcribe the other side of your calls.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Jeonsa saves transcripts in a folder on your Desktop.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Jeonsa turns speech into text on this Mac.</string>
+</dict>
+</plist>
