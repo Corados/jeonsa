@@ -106,7 +106,7 @@ struct TranscriptView: View {
             Divider()
             footer
         }
-        .frame(minWidth: 560, minHeight: 400)
+        .frame(minWidth: 480, idealWidth: 600, minHeight: 360, idealHeight: 560)
     }
 
     private var header: some View {
@@ -143,27 +143,19 @@ struct TranscriptView: View {
     }
 
     @ViewBuilder private var transcript: some View {
-        if model.lines.isEmpty {
+        if model.entries.isEmpty {
             ContentUnavailableView("No transcript yet", systemImage: "waveform",
                                    description: Text(model.phase == .idle ? "Press Start Recording and what you say will appear here."
                                                      : "What you say appears here a moment after you say it."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 6) {
-                        ForEach(Array(model.lines.enumerated()), id: \.offset) { index, line in
-                            Text(line)
-                                .textSelection(.enabled)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .id(index)
-                        }
-                    }
-                    .padding(14)
+            ScrollView {
+                LazyVStack(spacing: 14) {
+                    ForEach(Turn.group(model.entries)) { TurnView(turn: $0) }
                 }
-                .onChange(of: model.lines.count) { proxy.scrollTo(model.lines.count - 1, anchor: .bottom) }
-                .onAppear { proxy.scrollTo(model.lines.count - 1, anchor: .bottom) }
+                .padding(16)
             }
+            .defaultScrollAnchor(.bottom)   // stays at the newest line as the transcript grows
         }
     }
 
@@ -179,6 +171,77 @@ struct TranscriptView: View {
             Text(model.languageSummary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .padding(12)
+    }
+}
+
+/// How each speaker is drawn. A speaker is told apart by side and by name as well as by colour.
+enum SpeakerStyle {
+    /// Labels that mean the user's own microphone, including the one earlier versions wrote.
+    private static let mine: Set<String> = ["Me", "나"]
+    private static let others: [Color] = [.orange, .green, .purple, .pink, .teal, .indigo, .brown]
+
+    static func isMine(_ speaker: String) -> Bool { mine.contains(speaker) }
+
+    /// Blue for the user. Everyone else gets a colour that depends only on their name, so the same speaker
+    /// keeps the same colour from day to day.
+    static func color(for speaker: String) -> Color {
+        if isMine(speaker) { return .blue }
+        if speaker == "Them" || speaker == "상대" { return others[0] }
+        let seed = speaker.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 9973 }
+        return others[1 + seed % (others.count - 1)]
+    }
+}
+
+/// Consecutive lines by one speaker, shown together under a single name and time.
+struct Turn: Identifiable {
+    let id: UUID
+    let speaker: String
+    let start: Date
+    var entries: [TranscriptEntry]
+
+    /// A new turn starts when the speaker changes or after a minute of nobody adding to it.
+    static func group(_ entries: [TranscriptEntry]) -> [Turn] {
+        var turns: [Turn] = []
+        for entry in entries {
+            if let last = turns.last, last.speaker == entry.speaker,
+               let previous = last.entries.last, entry.date.timeIntervalSince(previous.date) < 60 {
+                turns[turns.count - 1].entries.append(entry)
+            } else {
+                turns.append(Turn(id: entry.id, speaker: entry.speaker, start: entry.date, entries: [entry]))
+            }
+        }
+        return turns
+    }
+}
+
+struct TurnView: View {
+    let turn: Turn
+
+    private static let clock: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    var body: some View {
+        let mine = SpeakerStyle.isMine(turn.speaker)
+        let color = SpeakerStyle.color(for: turn.speaker)
+        VStack(alignment: mine ? .trailing : .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(turn.speaker).font(.caption.weight(.semibold)).foregroundStyle(color)
+                Text(Self.clock.string(from: turn.start)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            }
+            ForEach(turn.entries) { entry in
+                Text(entry.text)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 13))
+                    .frame(maxWidth: 460, alignment: mine ? .trailing : .leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

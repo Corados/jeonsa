@@ -75,6 +75,14 @@ enum Settings {
 
 }
 
+/// One line of the transcript, as shown in the transcript window.
+struct TranscriptEntry: Identifiable, Equatable {
+    let id = UUID()
+    let date: Date
+    let speaker: String
+    let text: String
+}
+
 /// Appends lines to the day's transcript file. Safe to call from any thread.
 final class TranscriptStore: @unchecked Sendable {
     let root: URL
@@ -107,6 +115,22 @@ final class TranscriptStore: @unchecked Sendable {
             Log.write("Could not write to the save folder: \(error.localizedDescription)")
             try? write(line, to: file(for: date, in: Self.fallbackRoot))
             return (line, true)
+        }
+    }
+
+    /// Reads back what has been written today, so the transcript window is not empty after a relaunch.
+    func loadToday(limit: Int) -> [TranscriptEntry] {
+        lock.lock()
+        defer { lock.unlock() }
+        let now = Date()
+        guard let text = try? String(contentsOf: file(for: now), encoding: .utf8) else { return [] }
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        let pattern = #/^\[(\d{2}):(\d{2}):(\d{2})\] ([^:]+): (.+)$/#
+        return text.split(separator: "\n").suffix(limit).compactMap { line in
+            guard let match = try? pattern.wholeMatch(in: line),
+                  let hours = Double(match.1), let minutes = Double(match.2), let seconds = Double(match.3) else { return nil }
+            return TranscriptEntry(date: startOfDay.addingTimeInterval(hours * 3600 + minutes * 60 + seconds),
+                                   speaker: String(match.4), text: String(match.5))
         }
     }
 
@@ -146,7 +170,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var detail = ""
     /// Something the user should know while recording continues, such as transcripts going to the fallback folder.
     @Published private(set) var notice: String?
-    @Published private(set) var lines: [String] = []
+    @Published private(set) var entries: [TranscriptEntry] = []
     @Published private(set) var paused = false
     /// True when Jeonsa paused itself because the screen locked or the Mac went to sleep.
     @Published private(set) var pausedBySystem = false
@@ -165,6 +189,8 @@ final class AppModel: ObservableObject {
         didSet { Settings.showPill = showPill }
     }
 
+    /// How many transcript lines the window keeps. The files on disk hold everything.
+    private static let shownEntries = 300
     let meters = Meters()
     private(set) var store = TranscriptStore(root: Settings.root)
     private let feed = FeedSwitch()
@@ -183,6 +209,11 @@ final class AppModel: ObservableObject {
     private var systemOpenTicks = 0
     private var micPeakDuringOther: Float = -120
     private var micPeakOtherwise: Float = -120
+
+    init() {
+        // Show what was already written today, so the transcript is there before recording starts.
+        entries = store.loadToday(limit: Self.shownEntries)
+    }
 
     // MARK: State shown in the interface
 
@@ -358,8 +389,8 @@ final class AppModel: ObservableObject {
             let saved = store.append(utterance.date, speaker: speaker, text: utterance.text)
             Task { @MainActor in
                 guard let self else { return }
-                self.lines.append(saved.line)
-                if self.lines.count > 200 { self.lines.removeFirst(self.lines.count - 200) }
+                self.entries.append(TranscriptEntry(date: utterance.date, speaker: speaker, text: utterance.text))
+                if self.entries.count > Self.shownEntries { self.entries.removeFirst(self.entries.count - Self.shownEntries) }
                 if saved.usedFallback { self.notice = self.fallbackNotice }
             }
         }, onError: { [weak self] error in

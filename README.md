@@ -183,7 +183,7 @@ open build/Jeonsa.app
 **Then:**
 
 - **Start, pause or resume** with the button on the pill, or from the waveform icon in the menu bar. Each time Jeonsa opens it waits for you to press start.
-- **See the live transcript** with the pill's second button.
+- **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
 - **Open at login**: turn on *Open Jeonsa when you log in* in Settings, and it is waiting every time the Mac starts. Copy `build/Jeonsa.app` to `/Applications` first, so a rebuild does not replace the app the login item points to.
 - **Quit** from the menu bar icon.
