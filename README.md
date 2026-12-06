@@ -26,14 +26,6 @@
   <strong>English</strong> | <a href="README.ko.md">한국어</a>
 </p>
 
-## ⚡ Install
-
-```sh
-brew install --cask corados/tap/jeonsa
-```
-
-Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/jeonsa/releases/latest), unzip it and move `Jeonsa.app` to Applications. Needs an Apple silicon Mac with macOS 26 or later. To build it yourself, see [Quick Start](#-quick-start).
-
 <p align="center">
   <img src="docs/images/banner.svg" alt="Jeonsa's floating pill, a daily transcript file, and an assistant summarizing a time range from that file" width="860">
 </p>
@@ -42,8 +34,19 @@ Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/
 
 ---
 
+## ⚡ Install
+
+```sh
+brew install --cask corados/tap/jeonsa
+```
+
+Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/jeonsa/releases/latest), unzip it and move `Jeonsa.app` to Applications. Needs an Apple silicon Mac with macOS 26 or later. To build it yourself, see [Quick Start](#-quick-start).
+
+---
+
 ## 📰 News
 
+- **2026-12-07** 🍺 **v0.1.0 is out, signed and notarized.** Install it with Homebrew or download it from Releases.
 - **2026-12-06** 🚀 **First version is up.** Microphone and call audio capture, on-device transcription in 11 languages with automatic language selection, the floating pill, and Settings.
 
 ---

@@ -26,14 +26,6 @@
   <a href="README.md">English</a> | <strong>한국어</strong>
 </p>
 
-## ⚡ 설치
-
-```sh
-brew install --cask corados/tap/jeonsa
-```
-
-또는 [Releases](https://github.com/Corados/jeonsa/releases/latest)에서 `Jeonsa-macOS-arm64.zip`을 내려받아 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮기세요. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다. 직접 빌드하려면 [빠른 시작](#-빠른-시작)을 보세요.
-
 <p align="center">
   <img src="docs/images/banner.svg" alt="Jeonsa의 떠 있는 타원, 날짜별 전사 파일, 그 파일에서 시간 범위를 요약하는 AI" width="860">
 </p>
@@ -42,8 +34,19 @@ brew install --cask corados/tap/jeonsa
 
 ---
 
+## ⚡ 설치
+
+```sh
+brew install --cask corados/tap/jeonsa
+```
+
+또는 [Releases](https://github.com/Corados/jeonsa/releases/latest)에서 `Jeonsa-macOS-arm64.zip`을 내려받아 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮기세요. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다. 직접 빌드하려면 [빠른 시작](#-빠른-시작)을 보세요.
+
+---
+
 ## 📰 소식
 
+- **2026-12-07** 🍺 **v0.1.0 출시.** Developer ID 서명과 Apple 공증을 마쳤습니다. Homebrew로 설치하거나 Releases에서 내려받으세요.
 - **2026-12-06** 🚀 **첫 버전을 올렸습니다.** 마이크와 통화 소리 캡처, 11개 언어 온디바이스 전사와 자동 언어 선택, 떠 있는 타원, 설정 화면이 들어 있습니다.
 
 ---
