@@ -182,7 +182,7 @@ open build/Jeonsa.app
 
 **Then:**
 
-- **Start or stop recording** with the button on the pill or the waveform icon in the menu bar. Stop clears the live conversation and saves the last words to the daily file.
+- **Start or stop recording** with the button on the pill or the waveform icon in the menu bar. Click outside the waveform menu to dismiss it. Stop clears the live conversation and saves the last words to the daily file.
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.

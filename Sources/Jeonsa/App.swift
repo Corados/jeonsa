@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var pill: NSPanel?
     private var pillContent: NSView?
     private var statusItem: NSStatusItem?
+    private var menuClickMonitors: [Any] = []
     private var windows: [String: NSWindow] = [:]
     private var observation: AnyCancellable?
     private var screenLocked = false
@@ -102,6 +103,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         item.menu = menu
         statusItem = item
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        let global = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak menu] _ in
+            menu?.cancelTrackingWithoutAnimation()
+        }
+        let local = NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self, weak menu] event in
+            if let self, let window = event.window, window === self.pill || self.windows.values.contains(window) {
+                menu?.cancelTrackingWithoutAnimation()
+            }
+            return event
+        }
+        menuClickMonitors = [global, local].compactMap { $0 }
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        menuClickMonitors.forEach(NSEvent.removeMonitor)
+        menuClickMonitors.removeAll()
     }
 
     /// The menu is rebuilt each time it opens so that it always describes the current state.
