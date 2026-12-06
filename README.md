@@ -54,6 +54,21 @@ Working with other people means talking. And unless you keep switching a recorde
 
 That is the whole system: no notes to take during the conversation, and nothing to explain to the AI afterwards.
 
+<p align="center">
+  <img src="docs/images/comic.jpg" alt="Four-panel comic. A white cat is on a video call full of ideas; afterwards it stares at an empty notepad; on the next call a recording pill floats above the laptop and the conversation flows onto paper; finally the cat points at 14:10 to 14:20 and a robot hands over a finished checklist." width="860">
+</p>
+
+<table>
+<tr>
+<td width="50%"><strong>①</strong> The call is full of decisions.</td>
+<td width="50%"><strong>②</strong> Afterwards, nobody wrote them down.</td>
+</tr>
+<tr>
+<td><strong>③</strong> Next time recording is on, and every word lands in a file.</td>
+<td><strong>④</strong> <em>“Look at 14:10 to 14:20 and carry on.”</em> The AI gets straight to work.</td>
+</tr>
+</table>
+
 ---
 
 ## 🧭 Design Choices
@@ -271,7 +286,7 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 <summary><strong>Later</strong></summary>
 
 - A second pass with a multilingual model over the saved audio, to fix sentences that mix languages
-- A small character that roams the screen and runs while you talk
+- The cat from the comic, roaming the screen and running while you talk
 - Localized interface
 
 </details>
@@ -297,7 +312,18 @@ No audio and no text. Jeonsa has no server, no account, no analytics and no erro
 <details>
 <summary><strong>Will it drain my battery?</strong></summary>
 
-On the one Apple silicon Mac it was measured on, the app used about 1–2% of a CPU core while listening to silence. During calls, echo cancellation raises that to roughly 15%, which is why it is on only then. Transcription itself runs in a macOS system process and costs more while people are actually speaking; that part has not been measured.
+It is light. Measured on one M5 Pro MacBook Pro, as a share of a single CPU core, counting both the app and the macOS speech engine that does the transcribing:
+
+| State | CPU |
+|---|:-:|
+| Open and ready, before you press start | under 0.1% |
+| Recording, nobody talking | about 0.5% |
+| Someone talking, one language on | about 1.3% |
+| Someone talking, two languages on | about 3% |
+| Someone talking, five languages on | about 12% |
+| On a call with echo cancellation on | roughly 13% more |
+
+Silence costs almost nothing because it never reaches the speech engine. The two things that cost the most are having many languages on and echo cancellation during calls, so turn on only the languages you speak. These are CPU figures only: any work the speech engine does on the GPU or Neural Engine is not included, and battery life in hours has not been measured.
 </details>
 
 <details>

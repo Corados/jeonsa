@@ -19,7 +19,16 @@ second=$(echo "$out" | grep "배포하겠습니다" | sed -E 's/^\[\+([0-9.]+)s\
 # It should start about 4 s of speech plus 8 s of silence in: skipping silence must not shift the timeline.
 (( second > 10 && second < 15 )) || fail "the second sentence is stamped ${second}s (expected 10–15s)"
 
-echo "2) Five languages on at once, a different language each sentence"
+echo "2) Silence only: ending a transcriber that never heard speech must not hang"
+python3 -c "
+import wave
+w = wave.open('$tmp/silence.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+w.writeframes(b'\\0\\0' * 16000 * 3); w.close()"
+$bin --file "$tmp/silence.wav" --languages ko-KR & pid=$!
+for i in {1..20}; do kill -0 $pid 2>/dev/null || break; sleep 1; done
+if kill -0 $pid 2>/dev/null; then kill $pid; fail "did not finish after silence-only input"; fi
+
+echo "3) Five languages on at once, a different language each sentence"
 # One sentence per language, each in its own voice, joined into one file with 3 s of silence after each.
 python3 - "$tmp" <<'PY'
 import subprocess, sys, wave

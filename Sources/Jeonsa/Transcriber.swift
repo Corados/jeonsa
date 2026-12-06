@@ -44,6 +44,7 @@ final class Transcriber: @unchecked Sendable {
 
     // Positions below are frame counts in the engine's format.
     private var captured: Int64 = 0
+    private var hasFed = false
     private var lastLoud: Int64 = -1_000_000_000
     private var preroll: [(buffer: AVAudioPCMBuffer, start: Int64)] = []
     private var rate: Int64 { Int64(format.sampleRate) }
@@ -156,6 +157,14 @@ final class Transcriber: @unchecked Sendable {
     /// Ends the input and waits until every remaining result has been delivered.
     func finish() async {
         input.finish()
+        guard hasFed else {
+            // Given no audio at all, the engine never finishes finalizing and its result streams never end.
+            // Nothing can be pending, so shut it down without waiting.
+            for task in resultTasks { task.cancel() }
+            let analyzer = analyzer
+            Task { await analyzer.cancelAndFinishNow() }
+            return
+        }
         try? await analyzer.finalizeAndFinishThroughEndOfInput()
         for task in resultTasks { await task.value }
         contest.settleAll()
@@ -175,6 +184,7 @@ final class Transcriber: @unchecked Sendable {
     }
 
     private func yield(_ buffer: AVAudioPCMBuffer, at start: Int64) {
+        hasFed = true
         let time = CMTime(value: start, timescale: CMTimeScale(format.sampleRate))
         input.yield(AnalyzerInput(buffer: buffer, bufferStartTime: time))
     }
