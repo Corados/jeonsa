@@ -1,0 +1,95 @@
+import AVFoundation
+import Foundation
+
+// Only the device inputs are replaced. AppModel, SpeechAnalyzer and TranscriptStore run normally.
+enum AVCaptureDevice {
+    static func requestAccess(for type: AVMediaType) async -> Bool { true }
+}
+
+typealias AudioSink = (AVAudioPCMBuffer) -> Void
+
+final class MicCapture {
+    static var sink: AudioSink?
+    var echoCancel = false
+    func start(onBuffer: @escaping AudioSink) throws { Self.sink = onBuffer }
+    func stop() { Self.sink = nil }
+}
+
+final class SystemCapture {
+    static var sink: AudioSink?
+    func start(onBuffer: @escaping AudioSink) throws { Self.sink = onBuffer }
+    func stop() { Self.sink = nil }
+}
+
+enum CoreAudioObject {
+    static func otherProcessUsingMic() -> Bool { false }
+}
+
+enum Log {
+    static func write(_ message: String) { print(message) }
+    static func cpuSeconds() -> Double { 0 }
+}
+
+@main
+@MainActor
+struct SessionCheck {
+    static func main() async throws {
+        let args = CommandLine.arguments
+        UserDefaults.standard.setVolatileDomain(["notesRoot": args[1], "languages": ["ko-KR"], "callAudio": "always"],
+                                               forName: UserDefaults.argumentDomain)
+        let model = AppModel()
+        let file = model.transcriptFile
+        precondition(!FileManager.default.fileExists(atPath: file.path))
+        model.begin()
+        model.begin()
+        try await wait("first session to start") { model.phase == .recording }
+        try await play(args[2], into: MicCapture.sink) { model.meters.mic }
+        try await wait("microphone text to appear") { model.entries.contains { $0.text.contains("결제") } }
+        try await play(args[3], into: SystemCapture.sink) { model.meters.system }
+        model.stop()
+        precondition(model.entries.isEmpty && model.phase == .stopping)
+        model.begin() // A fast second click while the recognizers are still finishing.
+        try await wait("last words to save") { model.phase == .idle }
+        precondition(model.entries.isEmpty && MicCapture.sink == nil && SystemCapture.sink == nil)
+        precondition(model.meters.mic == -120 && model.meters.system == -120)
+        let first = try String(contentsOf: file, encoding: .utf8)
+        precondition(first.contains("] Me: ") && first.contains("배포하겠습니다"))
+        precondition(first.contains("] Them: ") && first.contains("목요일"))
+        precondition(first.components(separatedBy: "\n## ").count == 2)
+
+        model.begin()
+        try await wait("second session to start") { model.phase == .recording }
+        precondition(model.entries.isEmpty)
+        try await play(args[3], into: MicCapture.sink) { model.meters.mic }
+        model.stop()
+        try await wait("second session to finish") { model.phase == .idle }
+        let both = try String(contentsOf: model.transcriptFile, encoding: .utf8)
+        precondition(both.hasPrefix(first) && model.entries.isEmpty)
+        let second = both.dropFirst(first.count)
+        precondition(second.hasPrefix("\n## ") && second.contains("] Me: ") && second.contains("목요일"))
+    }
+
+    private static func play(_ path: String, into sink: AudioSink?, level: () -> Float) async throws {
+        guard let sink else { throw AppError("Test input is closed") }
+        let file = try AVAudioFile(forReading: URL(fileURLWithPath: path))
+        var sawSignal = false
+        while file.framePosition < file.length {
+            let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 4096)!
+            try file.read(into: buffer)
+            sink(buffer)
+            if !sawSignal {
+                try await Task.sleep(for: .milliseconds(220))
+                sawSignal = level() > -70
+            }
+        }
+        precondition(sawSignal, "The input meter stayed empty during speech")
+    }
+
+    private static func wait(_ description: String, until ready: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(30)
+        while !ready() {
+            guard Date() < deadline else { throw AppError("Timed out waiting for \(description)") }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+    }
+}

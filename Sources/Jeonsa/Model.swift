@@ -81,57 +81,57 @@ struct TranscriptEntry: Identifiable, Equatable {
     let date: Date
     let speaker: String
     let text: String
+    var needsCopy = false
 }
 
 /// Appends lines to the day's transcript file. Safe to call from any thread.
 final class TranscriptStore: @unchecked Sendable {
     let root: URL
-    /// Where transcripts go when the chosen folder cannot be written, so nothing is lost.
+    /// Where to try saving if the chosen folder cannot be written.
     static let fallbackRoot = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Jeonsa")
     private let lock = NSLock()
     private let day = DateFormatter()
     private let time = DateFormatter()
+    private let minute = DateFormatter()
+    private var headingPending = false
 
     init(root: URL) {
         self.root = root
         day.dateFormat = "yyyy-MM-dd"
         time.dateFormat = "HH:mm:ss"
+        minute.dateFormat = "HH:mm"
+    }
+
+    /// Marks the start of a recording session. The next line written is preceded by a heading with its time,
+    /// so sessions can be told apart in the day's file. Nothing is written if the session stays silent.
+    func beginSession() {
+        lock.lock()
+        headingPending = true
+        lock.unlock()
     }
 
     func file(for date: Date, in root: URL? = nil) -> URL {
         (root ?? self.root).appendingPathComponent("transcripts/\(day.string(from: date)).md")
     }
 
-    /// Appends one line and returns it. If the folder cannot be written, the line goes to the fallback
-    /// location and `usedFallback` is true.
-    func append(_ date: Date, speaker: String, text: String) -> (line: String, usedFallback: Bool) {
+    /// Returns the file that actually received the line, including when the fallback folder was used.
+    func append(_ date: Date, speaker: String, text: String) throws -> URL {
         lock.lock()
         defer { lock.unlock() }
-        let line = "[\(time.string(from: date))] \(speaker): \(text)"
+        var line = "[\(time.string(from: date))] \(speaker): \(text)"
+        if headingPending {
+            line = "\n## \(minute.string(from: date))\n\n" + line
+        }
+        var url = file(for: date)
         do {
-            try write(line, to: file(for: date))
-            return (line, false)
+            try write(line, to: url)
         } catch {
             Log.write("Could not write to the save folder: \(error.localizedDescription)")
-            try? write(line, to: file(for: date, in: Self.fallbackRoot))
-            return (line, true)
+            url = file(for: date, in: Self.fallbackRoot)
+            try write(line, to: url)
         }
-    }
-
-    /// Reads back what has been written today, so the transcript window is not empty after a relaunch.
-    func loadToday(limit: Int) -> [TranscriptEntry] {
-        lock.lock()
-        defer { lock.unlock() }
-        let now = Date()
-        guard let text = try? String(contentsOf: file(for: now), encoding: .utf8) else { return [] }
-        let startOfDay = Calendar.current.startOfDay(for: now)
-        let pattern = #/^\[(\d{2}):(\d{2}):(\d{2})\] ([^:]+): (.+)$/#
-        return text.split(separator: "\n").suffix(limit).compactMap { line in
-            guard let match = try? pattern.wholeMatch(in: line),
-                  let hours = Double(match.1), let minutes = Double(match.2), let seconds = Double(match.3) else { return nil }
-            return TranscriptEntry(date: startOfDay.addingTimeInterval(hours * 3600 + minutes * 60 + seconds),
-                                   speaker: String(match.4), text: String(match.5))
-        }
+        headingPending = false
+        return url
     }
 
     private func write(_ line: String, to url: URL) throws {
@@ -159,7 +159,7 @@ final class Meters: ObservableObject {
 
 @MainActor
 final class AppModel: ObservableObject {
-    enum Phase { case idle, starting, recording, failed }
+    enum Phase { case idle, starting, recording, stopping, failed }
     enum Problem { case microphoneDenied, other }
 
     /// Jeonsa opens idle: nothing is recorded, and no permission is asked for, until the user presses start.
@@ -171,9 +171,9 @@ final class AppModel: ObservableObject {
     /// Something the user should know while recording continues, such as transcripts going to the fallback folder.
     @Published private(set) var notice: String?
     @Published private(set) var entries: [TranscriptEntry] = []
+    @Published private var lastSavedFile: URL?
+    /// True while Jeonsa has paused itself because the screen is locked or the Mac is asleep.
     @Published private(set) var paused = false
-    /// True when Jeonsa paused itself because the screen locked or the Mac went to sleep.
-    @Published private(set) var pausedBySystem = false
     @Published private(set) var speaking = false
     @Published private(set) var inCall = false
     @Published private(set) var languages = Settings.languages
@@ -192,7 +192,8 @@ final class AppModel: ObservableObject {
     /// How many transcript lines the window keeps. The files on disk hold everything.
     private static let shownEntries = 300
     let meters = Meters()
-    private(set) var store = TranscriptStore(root: Settings.root)
+    private var store = TranscriptStore(root: Settings.root)
+    private var sessionID = UUID()
     private let feed = FeedSwitch()
     private let mic = MicCapture()
     private let system = SystemCapture()
@@ -210,11 +211,6 @@ final class AppModel: ObservableObject {
     private var micPeakDuringOther: Float = -120
     private var micPeakOtherwise: Float = -120
 
-    init() {
-        // Show what was already written today, so the transcript is there before recording starts.
-        entries = store.loadToday(limit: Self.shownEntries)
-    }
-
     // MARK: State shown in the interface
 
     /// Two or three words for the pill and the menu.
@@ -222,6 +218,7 @@ final class AppModel: ObservableObject {
         switch phase {
         case .idle: "Ready"
         case .starting: "Starting…"
+        case .stopping: "Finishing…"
         case .failed: problem == .microphoneDenied ? "Microphone access needed" : "Needs attention"
         case .recording: paused ? "Paused" : "Recording"
         }
@@ -232,9 +229,9 @@ final class AppModel: ObservableObject {
         switch phase {
         case .idle: "Not recording. Press start when you are ready."
         case .starting, .failed: detail
+        case .stopping: "Saving the last words of this session."
         case .recording:
-            if pausedBySystem { "Paused while the screen is locked or the Mac is asleep." }
-            else if paused { "Paused. Nothing is being recorded." }
+            if paused { "Paused while the screen is locked or the Mac is asleep." }
             else if capturingCall { "Transcribing you and the other side of your call." }
             else { "Transcribing what the microphone hears." }
         }
@@ -249,12 +246,63 @@ final class AppModel: ObservableObject {
         languages.map(Settings.name(of:)).joined(separator: ", ")
     }
 
+    var transcriptFile: URL { lastSavedFile ?? store.file(for: Date()) }
+
     // MARK: Lifecycle
 
-    /// Starts recording. Called when the user presses start.
+    /// Starts a new recording session. Called when the user presses start.
+    /// The transcript window starts empty each time; everything from earlier sessions stays in the files.
     func begin() {
         guard phase == .idle else { return }
-        Task { await start() }
+        phase = .starting
+        sessionID = UUID()
+        lastSavedFile = nil
+        entries = []
+        store.beginSession()
+        restarting = Task { await start() }
+    }
+
+    /// Fills the transcript with a made-up conversation. Used with `--sample` to check the interface and to
+    /// take screenshots without showing anyone's real words.
+    func loadSample() {
+        let script: [(String, String)] = [
+            ("Me", "Thanks for joining. Let's settle the release plan today."),
+            ("Me", "I think payments should come before the login rework."),
+            ("Them", "Agreed. Payments is what customers are waiting for."),
+            ("Them", "결제는 이번 주 안에 끝낼 수 있을 것 같아요."),
+            ("Me", "좋아요. 그럼 로그인은 다음 주로 미룰게요."),
+            ("Me", "One more thing: can design share the new screens by Wednesday?"),
+            ("Speaker 2", "Yes, Wednesday works. I will send them in the morning."),
+            ("Speaker 3", "Then we can test together on Friday."),
+            ("Me", "Perfect. Friday it is."),
+        ]
+        let start = Calendar.current.date(bySettingHour: 14, minute: 10, second: 0, of: Date()) ?? Date()
+        entries = (0..<45).map { index in
+            let (speaker, text) = script[index % script.count]
+            return TranscriptEntry(date: start.addingTimeInterval(Double(index) * 19), speaker: speaker, text: text)
+        }
+    }
+
+    /// Ends the session and releases the microphone, so the system's recording indicator turns off.
+    /// Clear the live conversation immediately. Final recognition results can still reach the file.
+    @discardableResult
+    func stop() -> Task<Void, Never>? {
+        if phase == .stopping { return restarting }
+        guard phase == .recording || phase == .failed else { return nil }
+        phase = .stopping
+        entries.removeAll { !$0.needsCopy }
+        Log.write("Stopped")
+        let previous = restarting
+        restarting = Task {
+            await previous?.value
+            await finishTranscribers()
+            paused = false
+            speaking = false
+            inCall = false
+            problem = nil
+            phase = .idle
+        }
+        return restarting
     }
 
     func retry() {
@@ -296,21 +344,26 @@ final class AppModel: ObservableObject {
 
     /// Rebuilds the transcription path after a setting changes. Changes made in quick succession are applied in order.
     private func restart() {
-        guard phase != .idle else { return }
+        guard phase != .idle, phase != .stopping else { return }
         let previous = restarting
         restarting = Task {
             await previous?.value
-            timer?.invalidate()
-            timer = nil
-            stopCaptures()
-            let old = [me, them]
-            me = nil
-            them = nil
-            for transcriber in old { await transcriber?.finish() }   // speech already heard is saved under the old settings
-            store = TranscriptStore(root: root)
+            guard phase != .stopping else { return }
+            phase = .starting
+            await finishTranscribers()
             speaking = false
             await start()
         }
+    }
+
+    private func finishTranscribers() async {
+        timer?.invalidate()
+        timer = nil
+        stopCaptures()
+        let old = [me, them]
+        me = nil
+        them = nil
+        for transcriber in old { await transcriber?.finish() }
     }
 
     private func fail(_ message: String, _ problem: Problem) {
@@ -322,28 +375,23 @@ final class AppModel: ObservableObject {
         phase = .failed
     }
 
-    // MARK: Pausing
-
-    func togglePause() {
-        setPaused(!paused, bySystem: false)
-    }
+    // MARK: Lock and sleep
 
     /// The screen locked or the Mac is going to sleep: stop listening so that people nearby are not recorded
     /// while the user is away.
     func systemWentAway() {
-        if phase != .idle, !paused { setPaused(true, bySystem: true) }
+        setPaused(true)
     }
 
     func systemCameBack() {
-        if pausedBySystem { setPaused(false, bySystem: false) }
+        setPaused(false)
     }
 
-    private func setPaused(_ value: Bool, bySystem: Bool) {
-        guard value != paused else { return }
+    private func setPaused(_ value: Bool) {
+        guard phase == .starting || phase == .recording, value != paused else { return }
         paused = value
-        pausedBySystem = value && bySystem
         speaking = false
-        Log.write(value ? (bySystem ? "Paused by lock or sleep" : "Paused") : "Resumed")
+        Log.write(value ? "Paused by lock or sleep" : "Resumed")
         guard phase == .recording else { return }
         if value {
             stopCaptures()
@@ -372,6 +420,8 @@ final class AppModel: ObservableObject {
         root = url
         Settings.root = url
         store = TranscriptStore(root: url)
+        lastSavedFile = nil
+        if phase != .idle { store.beginSession() }
         restart()
     }
 
@@ -383,19 +433,34 @@ final class AppModel: ObservableObject {
 
     private func makeTranscriber(speaker: String) async throws -> Transcriber {
         let store = store
+        let sessionID = sessionID
         let threshold = UserDefaults.standard.object(forKey: "speechThresholdDB") as? Float ?? -50
         return try await Transcriber.start(languages: languages, thresholdDB: threshold, onUtterance: { [weak self] utterance in
             // Write to disk first; the interface catches up afterwards.
-            let saved = store.append(utterance.date, speaker: speaker, text: utterance.text)
+            let saved = Result { try store.append(utterance.date, speaker: speaker, text: utterance.text) }
             Task { @MainActor in
-                guard let self else { return }
-                self.entries.append(TranscriptEntry(date: utterance.date, speaker: speaker, text: utterance.text))
+                guard let self, self.sessionID == sessionID else { return }
+                var entry = TranscriptEntry(date: utterance.date, speaker: speaker, text: utterance.text)
+                switch saved {
+                case .success(let url):
+                    if self.store === store {
+                        self.lastSavedFile = url
+                        if url != store.file(for: utterance.date) { self.notice = self.fallbackNotice }
+                    }
+                    guard self.phase != .stopping, self.phase != .idle else { return }
+                case .failure(let error):
+                    entry.needsCopy = true
+                    self.notice = "Could not save some words. Copy them from this window before starting a new session. \(error.localizedDescription)"
+                }
+                self.entries.append(entry)
                 if self.entries.count > Self.shownEntries { self.entries.removeFirst(self.entries.count - Self.shownEntries) }
-                if saved.usedFallback { self.notice = self.fallbackNotice }
             }
         }, onError: { [weak self] error in
             Log.write("Transcription error (\(speaker)): \(error.localizedDescription)")
-            Task { @MainActor in self?.fail("Transcription stopped: \(error.localizedDescription)", .other) }
+            Task { @MainActor in
+                guard let self, self.sessionID == sessionID, self.phase == .recording else { return }
+                self.fail("Transcription stopped: \(error.localizedDescription)", .other)
+            }
         })
     }
 

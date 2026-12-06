@@ -14,13 +14,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var screenLocked = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        makePill()
         makeStatusItem()
+        makePill()
+        refresh()
         watchLockAndSleep()
         // Keep the pill's size, its visibility and the menu bar icon in step with the model.
         observation = model.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }
         // `--start` begins recording at launch instead of waiting for the start button. Used for measurements.
         if CommandLine.arguments.contains("--start") { model.begin() }
+        // `--sample` fills the transcript with a made-up conversation, for checking the interface and for screenshots.
+        if CommandLine.arguments.contains("--sample") { model.loadSample() }
         Task {
             // `--show transcript,settings` opens windows at launch, for checking the interface.
             if let index = CommandLine.arguments.firstIndex(of: "--show"), index + 1 < CommandLine.arguments.count {
@@ -29,6 +32,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if names.contains("settings") { showSettings() }
             }
         }
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let finishing = model.stop() else { return .terminateNow }
+        Task {
+            await finishing.value
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
 
     // MARK: Pill
@@ -51,7 +63,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.setFrameAutosaveName("JeonsaPill")
         pill = panel
         pillContent = content
-        refresh()
     }
 
     private func centerPill(_ panel: NSPanel) {
@@ -61,7 +72,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func refresh() {
-        statusItem?.button?.image = NSImage(systemSymbolName: statusSymbol, accessibilityDescription: "Jeonsa, \(model.headline)")
+        let label = "Jeonsa, \(model.headline)"
+        statusItem?.button?.image = NSImage(systemSymbolName: statusSymbol, accessibilityDescription: label)
+        statusItem?.button?.toolTip = label
         guard let pill, let pillContent else { return }
         // The label changes length with the state; resize around the pill's centre so it does not appear to jump.
         let size = pillContent.fittingSize
@@ -78,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch model.phase {
         case .failed: "exclamationmark.triangle"
         case .idle: "waveform.slash"
-        case .starting: "waveform.badge.ellipsis"
+        case .starting, .stopping: "ellipsis.circle"
         case .recording: model.paused ? "pause.circle" : "waveform"
         }
     }
@@ -99,12 +112,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch model.phase {
         case .failed:
             add("Show What Is Wrong…", #selector(showTranscript), to: menu)
+            add("End Session", #selector(stop), to: menu)
         case .idle:
             add("Start Recording", #selector(begin), to: menu)
-        case .starting:
+        case .starting, .stopping:
             break
         case .recording:
-            add(model.paused ? "Resume Recording" : "Pause Recording", #selector(togglePause), to: menu)
+            add("Stop Recording", #selector(stop), to: menu)
         }
         add("Show Transcript", #selector(showTranscript), to: menu)
         add("Open Transcripts Folder", #selector(openFolder), to: menu)
@@ -121,9 +135,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func begin() { model.begin() }
 
-    @objc private func togglePause() { model.togglePause() }
+    @objc private func stop() { model.stop() }
 
-    @objc private func openFolder() { NSWorkspace.shared.open(model.root.appendingPathComponent("transcripts")) }
+    @objc private func openFolder() { NSWorkspace.shared.open(model.transcriptFile.deletingLastPathComponent()) }
 
     @objc private func togglePill() {
         model.showPill.toggle()

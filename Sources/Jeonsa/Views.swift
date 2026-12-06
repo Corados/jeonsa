@@ -1,7 +1,7 @@
 import ServiceManagement
 import SwiftUI
 
-/// The translucent pill that floats on screen: shows whether Jeonsa is listening and pauses or resumes it.
+/// The translucent pill that floats on screen: shows whether Jeonsa is listening and starts or stops it.
 struct PillView: View {
     @ObservedObject var model: AppModel
     let showTranscript: () -> Void
@@ -36,7 +36,10 @@ struct PillView: View {
             Button("Settings…", action: showSettings)
             Divider()
             Button("Hide This Pill") { model.showPill = false }
-            Button("Quit Jeonsa") { NSApp.terminate(nil) }
+            Button("Quit Jeonsa") {
+                // Finish the SwiftUI action before AppKit waits for pending transcript writes.
+                NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
+            }
         }
         .padding(10)   // room for the glass shadow
         .accessibilityElement(children: .contain)
@@ -48,7 +51,7 @@ struct PillView: View {
         switch model.phase {
         case .idle:
             Circle().strokeBorder(.secondary, lineWidth: 1.5).frame(width: 10, height: 10)
-        case .starting:
+        case .starting, .stopping:
             ProgressView().controlSize(.small)
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -71,12 +74,12 @@ struct PillView: View {
         case .idle:
             iconButton("play.fill", "Start recording") { model.begin() }
             iconButton("text.alignleft", "Show transcript", action: showTranscript)
-        case .starting:
+        case .starting, .stopping:
             EmptyView()
         case .failed:
             iconButton("arrow.right.circle.fill", "Show what is wrong", action: showTranscript)
         case .recording:
-            iconButton(model.paused ? "play.fill" : "pause.fill", model.paused ? "Resume recording" : "Pause recording") { model.togglePause() }
+            iconButton("stop.fill", "Stop recording") { model.stop() }
             iconButton("text.alignleft", "Show transcript", action: showTranscript)
         }
     }
@@ -110,25 +113,43 @@ struct TranscriptView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let file = model.transcriptFile
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(model.headline).font(.headline)
-                Text(model.explanation).foregroundStyle(.secondary).lineLimit(2)
                 Spacer()
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([file])
+                } label: {
+                    Label(file.lastPathComponent, systemImage: "doc.text")
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+                .disabled(!FileManager.default.fileExists(atPath: file.path))
+                .help(displayPath(file))
             }
             if model.phase == .failed {
                 banner("exclamationmark.triangle.fill", .orange, model.explanation) {
                     if model.problem == .microphoneDenied { Button("Open System Settings") { openMicrophoneSettings() } }
                     Button("Try Again") { model.retry() }
                 }
-            } else if let notice = model.notice {
+            } else {
+                Text(model.explanation).foregroundStyle(.secondary).lineLimit(2)
+            }
+            if let notice = model.notice {
                 banner("info.circle.fill", .secondary, notice) {}
             }
-            if model.phase == .recording {
-                LevelsView(meters: model.meters, showsCallAudio: model.callAudio != .off, inCall: model.inCall)
-            }
+            LevelsView(meters: model.meters, callStatus: callStatus)
         }
         .padding(14)
+    }
+
+    private var callStatus: String? {
+        switch model.callAudio {
+        case .off: "Off"
+        case .calls where model.phase == .recording: model.inCall ? "On a call" : "Waiting for a call"
+        default: nil
+        }
     }
 
     private func banner(_ symbol: String, _ color: Color, _ text: String, @ViewBuilder actions: () -> some View) -> some View {
@@ -164,9 +185,11 @@ struct TranscriptView: View {
             if model.phase == .idle {
                 Button("Start Recording") { model.begin() }.buttonStyle(.borderedProminent)
             } else if model.phase == .recording {
-                Button(model.paused ? "Resume" : "Pause") { model.togglePause() }
+                Button("Stop Recording") { model.stop() }
+            } else if model.phase == .failed {
+                Button("End Session") { model.stop() }
             }
-            Button("Show in Finder") { NSWorkspace.shared.open(model.root.appendingPathComponent("transcripts")) }
+            Button("Show in Finder") { NSWorkspace.shared.open(model.transcriptFile.deletingLastPathComponent()) }
             Spacer()
             Text(model.languageSummary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
@@ -248,16 +271,13 @@ struct TurnView: View {
 /// Input level meters. Observes `Meters` alone, so frequent updates do not redraw the rest of the window.
 struct LevelsView: View {
     @ObservedObject var meters: Meters
-    let showsCallAudio: Bool
-    let inCall: Bool
+    let callStatus: String?
 
     var body: some View {
         HStack(spacing: 18) {
             meter("Microphone", meters.mic)
-            if showsCallAudio {
-                meter("Call audio", meters.system)
-                Text(inCall ? "On a call" : "No call detected").font(.caption).foregroundStyle(.secondary)
-            }
+            meter("System audio", meters.system)
+            if let callStatus { Text(callStatus).font(.caption).foregroundStyle(.secondary) }
         }
     }
 

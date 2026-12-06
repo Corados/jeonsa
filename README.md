@@ -121,13 +121,13 @@ Turn on up to five of 11 languages. Jeonsa transcribes in all of them at the sam
 <td valign="top">
 
 ### 💊 3. A Pill That Shows It's Listening
-A translucent pill floats on screen: red dot while listening, growing while speech is heard, a phone icon while a call is transcribed. One button pauses, one opens the live transcript. Drag it anywhere, or hide it and use the menu bar icon.
+A translucent pill floats on screen. Its red dot grows while speech is heard, and a phone icon appears while a call is transcribed. One button starts or stops recording and the other opens the live transcript. Drag it anywhere, or hide it and use the menu bar icon.
 
 </td>
 <td valign="top">
 
 ### 🔒 4. Built to Be Left On
-Pausing really releases the microphone, so the macOS recording indicator turns off. Recording pauses by itself when the screen locks or the Mac sleeps, so people nearby are not recorded while you are away.
+Stopping releases the microphone and turns off the macOS recording indicator. Recording also pauses automatically when the screen locks or the Mac sleeps.
 
 </td>
 </tr>
@@ -142,7 +142,7 @@ One Markdown file per day in a folder you choose (`~/Desktop/Jeonsa/` by default
 </table>
 
 <p align="center">
-  <img src="docs/images/pill.png" alt="The floating pill showing a red dot, the word Recording, a pause button and a transcript button" width="206">
+  <img src="docs/images/pill.png" alt="The floating pill showing a red dot, the word Recording, a stop button and a transcript button" width="206">
 </p>
 
 ---
@@ -182,8 +182,9 @@ open build/Jeonsa.app
 
 **Then:**
 
-- **Start, pause or resume** with the button on the pill, or from the waveform icon in the menu bar. Each time Jeonsa opens it waits for you to press start.
+- **Start or stop recording** with the button on the pill or the waveform icon in the menu bar. Stop clears the live conversation and saves the last words to the daily file.
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
+- **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
 - **Open at login**: turn on *Open Jeonsa when you log in* in Settings, and it is waiting every time the Mac starts. Copy `build/Jeonsa.app` to `/Applications` first, so a rebuild does not replace the app the login item points to.
 - **Quit** from the menu bar icon.
@@ -191,6 +192,8 @@ open build/Jeonsa.app
 Your transcripts look like this, one file per day in `transcripts/`:
 
 ```
+## 14:10
+
 [14:10:23] Me: Let's move the login work to next week.
 [14:10:31] Them: Agreed, payments should come first.
 ```
@@ -240,7 +243,7 @@ flowchart TB
         Mic --> Pipeline
         Sys --> Call -- "yes" --> Pipeline
         Pipeline -- "Me / Them lines" --> Store
-        UI -. "pause · languages · folder" .-> Pipeline
+        UI -. "start/stop · languages · folder" .-> Pipeline
     end
 
     Store --> Assistant[["🤖 Any tool that reads files<br/>Claude Code · your editor · grep"]]
@@ -293,7 +296,7 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 - [x] Call detection, echo cancellation during calls
 - [x] 11 languages, up to five at once with automatic selection
 - [x] Floating pill, menu bar item, Settings
-- [x] Real pause, auto-pause on lock and sleep
+- [x] Manual stop, auto-pause on lock and sleep
 - [ ] Keep the audio for a grace period, with a "keep this conversation" action
 - [ ] Split the transcript into conversations with a heading for each
 - [ ] Tell speakers apart when several people share one source
@@ -342,7 +345,9 @@ It is light. Measured on one M5 Pro MacBook Pro, as a share of a single CPU core
 | Someone talking, five languages on | about 12% |
 | On a call with echo cancellation on | roughly 13% more |
 
-Silence costs almost nothing because it never reaches the speech engine. The two things that cost the most are having many languages on and echo cancellation during calls, so turn on only the languages you speak. These are CPU figures only: any work the speech engine does on the GPU or Neural Engine is not included, and battery life in hours has not been measured.
+Silence costs almost nothing because it never reaches the speech engine. The two things that cost the most are having many languages on and echo cancellation during calls, so turn on only the languages you speak. The CPU figures exclude work done on the GPU and Neural Engine.
+
+In a separate test on AC power, we compared whole-system power with Jeonsa and a speech-file transcription running against both processes being off. Power varied across trials. Battery drain during an hour of conversation is still unmeasured.
 </details>
 
 <details>

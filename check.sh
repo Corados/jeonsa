@@ -50,4 +50,9 @@ for want in "ko-KR.*결제" "en-US.*Friday" "ja-JP.*会議" "zh-CN.*资料" "es-
     echo "$out" | grep -qE "$want" || fail "expected line is missing: $want"
 done
 (( $(echo "$out" | wc -l) == 5 )) || fail "expected exactly 5 lines (a wrong-language result leaked in, or a sentence was dropped)"
+
+echo "4) Stop clears the live conversation and saves the final words before the next session"
+say -v Yuna -o "$tmp/them.aiff" "다음 회의는 목요일입니다."
+swiftc -target "$(uname -m)-apple-macos26.0" Sources/Jeonsa/{Model,Transcriber}.swift Tests/SessionCheck.swift -o "$tmp/session-check"
+"$tmp/session-check" "$tmp/notes" "$tmp/ko.aiff" "$tmp/them.aiff"
 echo "PASSED"
