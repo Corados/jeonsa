@@ -1,13 +1,13 @@
 <h1 align="center"><img src="docs/images/icon.svg" alt="" width="56" style="vertical-align: middle;">&nbsp; Jeonsa: The Always-On Transcriber That Never Leaves Your Mac</h1>
 
 <p align="center">
-  <strong>Press start and leave it running. Everything you say, and the other side of your calls, becomes plain text on your Mac.🎙️📝<br>
-  No bot joins your meeting, nothing is uploaded, and no AI bill arrives — your own assistant reads the files later.</strong>
+  <strong>Conversations at work get lost unless someone remembers to record them.🎙️📝<br>
+  Press start once, then give your AI a time range — <em>“summarize this”</em> or <em>“carry on from here”</em> — and it works from what was actually said.</strong>
 </p>
 
 <p align="center">
   <a href="#-roadmap"><img src="https://img.shields.io/badge/Status-early_·_v0.1_in_progress-orange?style=for-the-badge" alt="Status"></a>
-  <a href="#-how-its-different"><img src="https://img.shields.io/badge/On--device-No_Server_·_No_API_Key-6366F1?style=for-the-badge" alt="On-device"></a>
+  <a href="#-design-choices"><img src="https://img.shields.io/badge/On--device-No_Server_·_No_API_Key-6366F1?style=for-the-badge" alt="On-device"></a>
   <a href="#-quick-start"><img src="https://img.shields.io/badge/Runs_on-macOS_26+-14B8A6?style=for-the-badge" alt="macOS 26+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License"></a>
 </p>
@@ -42,29 +42,27 @@
 
 ## 🤔 Why Jeonsa?
 
-Decisions get made out loud — in a call, in a meeting, or talking to yourself while you work — and then they are gone. The next day you rebuild the context from memory. The same walls keep coming up:
+Jeonsa did not start from an annoyance. It started from wanting to **work more efficiently**.
 
-| # | Pain | What Jeonsa does |
-|:-:|------|------------------|
-| 1 | **Spoken decisions vanish** — nobody wrote down "let's push login to next week". | Everything said is written to a file with a timestamp, the moment it is said. |
-| 2 | **You only record what you planned to record** — the important thing was said in the call you didn't think mattered. | Press start once and it keeps listening until you stop it — through every call, not only the ones you planned. |
-| 3 | **Only your half is captured** — a microphone recording misses the person on the other end. | Call audio is captured separately and labelled `Them`, next to your own `Me`. |
-| 4 | **Recorders send your voice to a server** — and bill you for the summary. | Speech becomes text on your Mac. The app makes no network requests of its own. |
-| 5 | **A summary is the only thing you get** — you can't ask a different question later. | You keep the raw transcript. Ask any assistant anything, about any time range, whenever you want. |
+Working with other people means talking. And unless you keep switching a recorder on, some part of every conversation gets lost. At work, the lost part is exactly the part you need later — so that is the problem Jeonsa is built to solve, and it is built to be simple enough that you actually use it:
 
-> **Most recorders hand you a summary of a meeting. Jeonsa hands your assistant the whole day.**
+| | What you do | What happens |
+|:-:|---|---|
+| **1** | Turn your Mac on. | Jeonsa opens by itself and waits. |
+| **2** | Press start when you want to record. | Everything said from then on is written to a file with its time. |
+| **3** | Tell your AI a time range. | *"Summarize 14:10 to 14:20"* or *"carry on from what we decided there"* — and it gets straight to work from what was actually said. |
+
+That is the whole system: no notes to take during the conversation, and nothing to explain to the AI afterwards.
 
 ---
 
-## 🥊 How It's Different
+## 🧭 Design Choices
 
-| | What | Why it matters |
+| | What | Why |
 |---|---|---|
-| **1. Record first, decide later** | Jeonsa does not summarize, tag or organize. It writes lines like `[14:10:23] Me: …` to one Markdown file per day. | You don't know in advance which conversation will matter. A complete, searchable record lets you decide afterwards. |
-| **2. Nothing leaves the Mac** | Transcription uses Apple's on-device SpeechAnalyzer. No account, no server, no telemetry, no error reporting. | A microphone that is always on is only acceptable if what it hears stays with you. |
-| **3. Bring your own assistant** | There is no AI inside. Open the folder in Claude Code, or any tool that reads files, and ask *"what did we decide between 14:10 and 14:20?"* | No API key and no per-minute cost. You use the assistant you already pay for, and only on the parts you care about. |
-
-**What Jeonsa deliberately does *not* do:** join calls as a bot · upload audio · produce summaries or action items by itself · sync between devices.
+| **1. It only records** | Jeonsa does not summarize, tag or organize. It writes lines like `[14:10:23] Me: …` to one Markdown file per day. | You don't know in advance which conversation will matter. A complete record with times lets you point at any part of it later. |
+| **2. Nothing leaves the Mac** | Transcription uses Apple's on-device SpeechAnalyzer. No account, no server, no telemetry. | Work conversations are not something to send elsewhere just to get them written down. |
+| **3. Bring your own AI** | There is no AI inside. Open the folder in Claude Code, or any tool that reads files, and ask about a time range. | No API key and no extra cost: you use the assistant you already have, only on the parts you care about. |
 
 ---
 
@@ -125,7 +123,7 @@ flowchart LR
     D --> E["🤖 Your assistant reads it<br/>“summarize 14:10–14:20”"]
 ```
 
-**Example.** At 14:10 you get on a call and agree to push the login work to next week and finish payments first. You never open a notes app. That evening you open the Jeonsa folder in Claude Code and type *"what did we decide in the 2 pm call?"* — it reads the lines stamped 14:10 to 14:20 in today's file and answers from what was actually said.
+**Example.** At 14:10 you get on a call and agree to push the login work to next week and finish payments first. You never open a notes app. Afterwards you open the Jeonsa folder in Claude Code and type *"look at 14:10 to 14:20 and carry on with what we decided"* — it reads those lines in today's file and starts on the payment work, without you explaining the call.
 
 ---
 
@@ -153,6 +151,7 @@ open build/Jeonsa.app
 - **Start, pause or resume** with the button on the pill, or from the waveform icon in the menu bar. Each time Jeonsa opens it waits for you to press start.
 - **See the live transcript** with the pill's second button.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
+- **Open at login**: turn on *Open Jeonsa when you log in* in Settings, and it is waiting every time the Mac starts. Copy `build/Jeonsa.app` to `/Applications` first, so a rebuild does not replace the app the login item points to.
 - **Quit** from the menu bar icon.
 
 Your transcripts look like this, one file per day in `transcripts/`:
@@ -233,7 +232,9 @@ jeonsa/
 ├── docs/images/            # README images
 ├── Info.plist              # bundle identity and permission texts
 ├── Package.swift           # SwiftPM, no dependencies
+├── AppIcon.icns            # app icon, generated by icon.sh from docs/images/icon.svg
 ├── build.sh                # builds and signs build/Jeonsa.app
+├── icon.sh                 # regenerates AppIcon.icns after the logo changes
 ├── check.sh                # end-to-end check of the transcription path
 └── README.md · README.ko.md · LICENSE
 ```
@@ -263,7 +264,8 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 - [ ] Split the transcript into conversations with a heading for each
 - [ ] Tell speakers apart when several people share one source
 - [ ] Write a guide file in the folder so an assistant knows the layout without being told
-- [ ] Global shortcut for pause, launch at login, stay awake during a conversation
+- [x] Open at login
+- [ ] Global shortcut for pause, stay awake during a conversation
 
 <details>
 <summary><strong>Later</strong></summary>

@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 
 /// The translucent pill that floats on screen: shows whether Jeonsa is listening and pauses or resumes it.
@@ -211,9 +212,19 @@ struct LevelsView: View {
 /// Transcription languages, call audio, where files are saved, and whether the pill is shown.
 struct SettingsView: View {
     @ObservedObject var model: AppModel
+    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginItemError: String?
 
     var body: some View {
         Form {
+            Section {
+                Toggle("Open Jeonsa when you log in", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
+                Toggle("Show the floating pill", isOn: $model.showPill)
+            } header: {
+                Text("General")
+            } footer: {
+                Text(loginItemError ?? "Jeonsa opens ready and does not record until you press start. It stays available from the menu bar when the pill is hidden.")
+            }
             Section {
                 ForEach(Settings.catalog, id: \.id) { language in
                     let isOn = model.languages.contains(language.id)
@@ -244,16 +255,19 @@ struct SettingsView: View {
                     Button("Show in Finder") { NSWorkspace.shared.open(model.root) }
                 }
             }
-            Section {
-                Toggle("Show the floating pill", isOn: $model.showPill)
-            } header: {
-                Text("Appearance")
-            } footer: {
-                Text("Jeonsa stays available from the menu bar when the pill is hidden.")
-            }
         }
         .formStyle(.grouped)
         .frame(width: 460, height: 720)
+    }
+
+    private func setOpensAtLogin(_ enabled: Bool) {
+        do {
+            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            loginItemError = nil
+        } catch {
+            loginItemError = "Could not change the login item: \(error.localizedDescription)"
+        }
+        opensAtLogin = SMAppService.mainApp.status == .enabled
     }
 }
 
