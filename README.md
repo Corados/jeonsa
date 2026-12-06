@@ -34,8 +34,19 @@
 
 ---
 
+## ⚡ Install
+
+```sh
+brew install --cask corados/tap/jeonsa
+```
+
+Or download `Jeonsa-macOS-arm64.zip` from [Releases](https://github.com/Corados/jeonsa/releases/latest), unzip it and move `Jeonsa.app` to Applications. Needs an Apple silicon Mac with macOS 26 or later. To build it yourself, see [Quick Start](#-quick-start).
+
+---
+
 ## 📰 News
 
+- **2026-12-07** 🍺 **v0.1.0 is out, signed and notarized.** Install it with Homebrew or download it from Releases.
 - **2026-12-06** 🚀 **First version is up.** Microphone and call audio capture, on-device transcription in 11 languages with automatic language selection, the floating pill, and Settings.
 
 ---
@@ -163,7 +174,7 @@ flowchart LR
 
 ## 🚀 Quick Start
 
-**Download the Mac app.** When a build is available in [GitHub Releases](https://github.com/Corados/jeonsa/releases), download `Jeonsa-macOS-arm64.zip` under **Assets**, unzip it, and move `Jeonsa.app` to Applications. The download requires an Apple silicon Mac with macOS 26 or later.
+**Install** with Homebrew or the Releases download, as shown in [Install](#-install).
 
 **Build from source.** Use macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Tested on Apple silicon.
 

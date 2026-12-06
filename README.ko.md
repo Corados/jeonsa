@@ -34,8 +34,19 @@
 
 ---
 
+## ⚡ 설치
+
+```sh
+brew install --cask corados/tap/jeonsa
+```
+
+또는 [Releases](https://github.com/Corados/jeonsa/releases/latest)에서 `Jeonsa-macOS-arm64.zip`을 내려받아 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮기세요. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다. 직접 빌드하려면 [빠른 시작](#-빠른-시작)을 보세요.
+
+---
+
 ## 📰 소식
 
+- **2026-12-07** 🍺 **v0.1.0 출시.** Developer ID 서명과 Apple 공증을 마쳤습니다. Homebrew로 설치하거나 Releases에서 내려받으세요.
 - **2026-12-06** 🚀 **첫 버전을 올렸습니다.** 마이크와 통화 소리 캡처, 11개 언어 온디바이스 전사와 자동 언어 선택, 떠 있는 타원, 설정 화면이 들어 있습니다.
 
 ---
@@ -163,7 +174,7 @@ flowchart LR
 
 ## 🚀 빠른 시작
 
-**Mac 앱 다운로드.** [GitHub Releases](https://github.com/Corados/jeonsa/releases)에 빌드가 올라오면 **Assets**에서 `Jeonsa-macOS-arm64.zip`을 내려받으세요. 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮겨 열면 됩니다. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다.
+**설치**는 Homebrew나 Releases 다운로드로 합니다. [설치](#-설치)를 보세요.
 
 **소스에서 빌드.** macOS 26 이상과 Xcode Command Line Tools(`xcode-select --install`)가 필요합니다. Apple Silicon Mac에서 시험했습니다.
 
