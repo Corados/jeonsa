@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         watchLockAndSleep()
         // Keep the pill's size, its visibility and the menu bar icon in step with the model.
         observation = model.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }
+        // `--start` begins recording at launch instead of waiting for the start button. Used for measurements.
+        if CommandLine.arguments.contains("--start") { model.begin() }
         Task {
             // `--show transcript,settings` opens windows at launch, for checking the interface.
             if let index = CommandLine.arguments.firstIndex(of: "--show"), index + 1 < CommandLine.arguments.count {

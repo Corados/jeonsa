@@ -54,8 +54,10 @@ Working with other people means talking. And unless you keep switching a recorde
 
 That is the whole system: no notes to take during the conversation, and nothing to explain to the AI afterwards.
 
+### 📞 On a call
+
 <p align="center">
-  <img src="docs/images/comic.jpg" alt="Four-panel comic. A white cat is on a video call full of ideas; afterwards it stares at an empty notepad; on the next call a recording pill floats above the laptop and the conversation flows onto paper; finally the cat points at 14:10 to 14:20 and a robot hands over a finished checklist." width="860">
+  <img src="docs/images/comic-call.jpg" alt="Four-panel comic. A white cat is on a video call full of ideas; afterwards it stares at an empty notepad; on the next call a recording pill floats above the laptop and the conversation flows onto paper; finally the cat points at 14:10 to 14:20 and a robot hands over a finished checklist." width="860">
 </p>
 
 <table>
@@ -66,6 +68,23 @@ That is the whole system: no notes to take during the conversation, and nothing 
 <tr>
 <td><strong>③</strong> Next time recording is on, and every word lands in a file.</td>
 <td><strong>④</strong> <em>“Look at 14:10 to 14:20 and carry on.”</em> The AI gets straight to work.</td>
+</tr>
+</table>
+
+### 🪑 In a meeting
+
+<p align="center">
+  <img src="docs/images/comic-meeting.jpg" alt="Four-panel comic. The white cat, a shark and an octopus hold a lively meeting around a table; back at its desk the cat finds its notepad covered only in inky paw prints; at the next meeting the cat taps a laptop, a recording pill floats above it and everyone's words flow onto the screen; finally the cat points at 10:00 to 10:30 and a robot hands over a finished checklist." width="860">
+</p>
+
+<table>
+<tr>
+<td width="50%"><strong>①</strong> Everyone is in the room, and the ideas come fast.</td>
+<td width="50%"><strong>②</strong> Notes taken by hand never keep up. A cat cannot even hold the pen.</td>
+</tr>
+<tr>
+<td><strong>③</strong> Next time: one tap on the laptop before the meeting starts.</td>
+<td><strong>④</strong> <em>“Summarize 10:00 to 10:30.”</em> Done, without anyone taking notes.</td>
 </tr>
 </table>
 
@@ -342,6 +361,12 @@ A built-in summary means an API key, a cost per minute and one fixed question as
 <summary><strong>I mix two languages in one sentence. Will that work?</strong></summary>
 
 Not well. Each language has its own model, and a model drops or misspells words from another language. Switching language between sentences, with a short pause, works. A second pass with a multilingual model is on the roadmap.
+</details>
+
+<details>
+<summary><strong>In an in-person meeting, who is “Me”?</strong></summary>
+
+Everyone the microphone hears. Jeonsa labels by source, not by voice: the microphone is `Me` and call audio is `Them`. So in a room, every speaker is written as `Me` for now. The words and their times are all there; telling the speakers apart is on the roadmap.
 </details>
 
 <details>
