@@ -38,8 +38,8 @@ fi
 xcrun stapler staple "$app"
 
 archive=Jeonsa-macOS-arm64.zip
-ditto -c -k --keepParent "$app" "$staging/$archive"
-ditto -x -k "$staging/$archive" "$staging/verify"
+ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent "$app" "$staging/$archive"   # no ._ files: plain unzip would break the seal
+unzip -q "$staging/$archive" -d "$staging/verify"   # check what a plain unzip gives users
 packaged="$staging/verify/Jeonsa.app"
 codesign --verify --strict "$packaged"
 xcrun stapler validate "$packaged"
