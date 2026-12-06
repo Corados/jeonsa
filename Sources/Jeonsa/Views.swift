@@ -45,6 +45,8 @@ struct PillView: View {
     /// State is carried by shape as well as colour, so it reads without colour vision.
     @ViewBuilder private var indicator: some View {
         switch model.phase {
+        case .idle:
+            Circle().strokeBorder(.secondary, lineWidth: 1.5).frame(width: 10, height: 10)
         case .starting:
             ProgressView().controlSize(.small)
         case .failed:
@@ -65,6 +67,9 @@ struct PillView: View {
 
     @ViewBuilder private var controls: some View {
         switch model.phase {
+        case .idle:
+            iconButton("play.fill", "Start recording") { model.begin() }
+            iconButton("text.alignleft", "Show transcript", action: showTranscript)
         case .starting:
             EmptyView()
         case .failed:
@@ -139,7 +144,8 @@ struct TranscriptView: View {
     @ViewBuilder private var transcript: some View {
         if model.lines.isEmpty {
             ContentUnavailableView("No transcript yet", systemImage: "waveform",
-                                   description: Text("What you say appears here a moment after you say it."))
+                                   description: Text(model.phase == .idle ? "Press Start Recording and what you say will appear here."
+                                                     : "What you say appears here a moment after you say it."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollViewReader { proxy in
@@ -162,7 +168,9 @@ struct TranscriptView: View {
 
     private var footer: some View {
         HStack {
-            if model.phase == .recording {
+            if model.phase == .idle {
+                Button("Start Recording") { model.begin() }.buttonStyle(.borderedProminent)
+            } else if model.phase == .recording {
                 Button(model.paused ? "Resume" : "Pause") { model.togglePause() }
             }
             Button("Show in Finder") { NSWorkspace.shared.open(model.root.appendingPathComponent("transcripts")) }

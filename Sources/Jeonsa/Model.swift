@@ -135,10 +135,11 @@ final class Meters: ObservableObject {
 
 @MainActor
 final class AppModel: ObservableObject {
-    enum Phase { case starting, recording, failed }
+    enum Phase { case idle, starting, recording, failed }
     enum Problem { case microphoneDenied, other }
 
-    @Published private(set) var phase = Phase.starting
+    /// Jeonsa opens idle: nothing is recorded, and no permission is asked for, until the user presses start.
+    @Published private(set) var phase = Phase.idle
     /// What went wrong, when `phase` is `.failed`.
     @Published private(set) var problem: Problem?
     /// A sentence explaining the current state: progress while starting, the cause when failed.
@@ -188,6 +189,7 @@ final class AppModel: ObservableObject {
     /// Two or three words for the pill and the menu.
     var headline: String {
         switch phase {
+        case .idle: "Ready"
         case .starting: "Starting…"
         case .failed: problem == .microphoneDenied ? "Microphone access needed" : "Needs attention"
         case .recording: paused ? "Paused" : "Recording"
@@ -197,6 +199,7 @@ final class AppModel: ObservableObject {
     /// A full sentence for tooltips and the transcript window.
     var explanation: String {
         switch phase {
+        case .idle: "Not recording. Press start when you are ready."
         case .starting, .failed: detail
         case .recording:
             if pausedBySystem { "Paused while the screen is locked or the Mac is asleep." }
@@ -217,9 +220,10 @@ final class AppModel: ObservableObject {
 
     // MARK: Lifecycle
 
-    /// Called once at launch. Recording starts right away.
-    func launch() async {
-        await start()
+    /// Starts recording. Called when the user presses start.
+    func begin() {
+        guard phase == .idle else { return }
+        Task { await start() }
     }
 
     func retry() {
@@ -261,6 +265,7 @@ final class AppModel: ObservableObject {
 
     /// Rebuilds the transcription path after a setting changes. Changes made in quick succession are applied in order.
     private func restart() {
+        guard phase != .idle else { return }
         let previous = restarting
         restarting = Task {
             await previous?.value
@@ -295,7 +300,7 @@ final class AppModel: ObservableObject {
     /// The screen locked or the Mac is going to sleep: stop listening so that people nearby are not recorded
     /// while the user is away.
     func systemWentAway() {
-        if !paused { setPaused(true, bySystem: true) }
+        if phase != .idle, !paused { setPaused(true, bySystem: true) }
     }
 
     func systemCameBack() {

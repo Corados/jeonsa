@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/images/icon.svg" alt="" width="56" style="vertical-align: middle;">&nbsp; Jeonsa: The Always-On Transcriber That Never Leaves Your Mac</h1>
 
 <p align="center">
-  <strong>Leave it running. Everything you say, and the other side of your calls, becomes plain text on your Mac.🎙️📝<br>
+  <strong>Press start and leave it running. Everything you say, and the other side of your calls, becomes plain text on your Mac.🎙️📝<br>
   No bot joins your meeting, nothing is uploaded, and no AI bill arrives — your own assistant reads the files later.</strong>
 </p>
 
@@ -47,7 +47,7 @@ Decisions get made out loud — in a call, in a meeting, or talking to yourself 
 | # | Pain | What Jeonsa does |
 |:-:|------|------------------|
 | 1 | **Spoken decisions vanish** — nobody wrote down "let's push login to next week". | Everything said is written to a file with a timestamp, the moment it is said. |
-| 2 | **You only record what you planned to record** — the important thing was said in the call you didn't think mattered. | It is always on. There is nothing to remember to start. |
+| 2 | **You only record what you planned to record** — the important thing was said in the call you didn't think mattered. | Press start once and it keeps listening until you stop it — through every call, not only the ones you planned. |
 | 3 | **Only your half is captured** — a microphone recording misses the person on the other end. | Call audio is captured separately and labelled `Them`, next to your own `Me`. |
 | 4 | **Recorders send your voice to a server** — and bill you for the summary. | Speech becomes text on your Mac. The app makes no network requests of its own. |
 | 5 | **A summary is the only thing you get** — you can't ask a different question later. | You keep the raw transcript. Ask any assistant anything, about any time range, whenever you want. |
@@ -140,7 +140,7 @@ cd jeonsa
 open build/Jeonsa.app
 ```
 
-**Jeonsa starts recording as soon as it opens.** The first time, macOS asks for three permissions:
+**Nothing is recorded until you press start.** Jeonsa opens with the pill showing *Ready*; press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time you do, macOS asks for three permissions:
 
 | Permission | Why | If you decline |
 |---|---|---|
@@ -150,7 +150,7 @@ open build/Jeonsa.app
 
 **Then:**
 
-- **Pause or resume** with the button on the pill, or from the waveform icon in the menu bar.
+- **Start, pause or resume** with the button on the pill, or from the waveform icon in the menu bar. Each time Jeonsa opens it waits for you to press start.
 - **See the live transcript** with the pill's second button.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
 - **Quit** from the menu bar icon.

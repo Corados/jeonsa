@@ -20,7 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Keep the pill's size, its visibility and the menu bar icon in step with the model.
         observation = model.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }
         Task {
-            await model.launch()
             // `--show transcript,settings` opens windows at launch, for checking the interface.
             if let index = CommandLine.arguments.firstIndex(of: "--show"), index + 1 < CommandLine.arguments.count {
                 let names = CommandLine.arguments[index + 1].split(separator: ",")
@@ -76,6 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusSymbol: String {
         switch model.phase {
         case .failed: "exclamationmark.triangle"
+        case .idle: "waveform.slash"
         case .starting: "waveform.badge.ellipsis"
         case .recording: model.paused ? "pause.circle" : "waveform"
         }
@@ -97,6 +97,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch model.phase {
         case .failed:
             add("Show What Is Wrong…", #selector(showTranscript), to: menu)
+        case .idle:
+            add("Start Recording", #selector(begin), to: menu)
         case .starting:
             break
         case .recording:
@@ -114,6 +116,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func add(_ title: String, _ action: Selector, to menu: NSMenu, key: String = "") {
         menu.addItem(withTitle: title, action: action, keyEquivalent: key).target = self
     }
+
+    @objc private func begin() { model.begin() }
 
     @objc private func togglePause() { model.togglePause() }
 
