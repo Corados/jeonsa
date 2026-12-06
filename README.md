@@ -163,7 +163,9 @@ flowchart LR
 
 ## 🚀 Quick Start
 
-**You need** macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not required. Tested on Apple silicon only.
+**Download the Mac app.** When a build is available in [GitHub Releases](https://github.com/Corados/jeonsa/releases), download `Jeonsa-macOS-arm64.zip` under **Assets**, unzip it, and move `Jeonsa.app` to Applications. The download requires an Apple silicon Mac with macOS 26 or later.
+
+**Build from source.** Use macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Tested on Apple silicon.
 
 ```sh
 git clone https://github.com/Corados/jeonsa.git
@@ -186,7 +188,7 @@ open build/Jeonsa.app
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
-- **Open at login**: turn on *Open Jeonsa when you log in* in Settings, and it is waiting every time the Mac starts. Copy `build/Jeonsa.app` to `/Applications` first, so a rebuild does not replace the app the login item points to.
+- **Open at login** by moving Jeonsa to Applications and turning on *Open Jeonsa when you log in* in Settings.
 - **Quit** from the menu bar icon.
 
 Your transcripts look like this, one file per day in `transcripts/`:
@@ -199,6 +201,8 @@ Your transcripts look like this, one file per day in `transcripts/`:
 ```
 
 > `build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
+
+**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. After it succeeds, attach `build/Jeonsa-macOS-arm64.zip` to the GitHub Release for the commit you built.
 
 ---
 

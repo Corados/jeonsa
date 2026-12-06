@@ -163,7 +163,9 @@ flowchart LR
 
 ## 🚀 빠른 시작
 
-**필요한 것**은 macOS 26 이상과 Xcode Command Line Tools입니다(`xcode-select --install`). Xcode 전체는 필요 없습니다. Apple 실리콘 맥에서만 시험했습니다.
+**Mac 앱 다운로드.** [GitHub Releases](https://github.com/Corados/jeonsa/releases)에 빌드가 올라오면 **Assets**에서 `Jeonsa-macOS-arm64.zip`을 내려받으세요. 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮겨 열면 됩니다. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다.
+
+**소스에서 빌드.** macOS 26 이상과 Xcode Command Line Tools(`xcode-select --install`)가 필요합니다. Apple Silicon Mac에서 시험했습니다.
 
 ```sh
 git clone https://github.com/Corados/jeonsa.git
@@ -186,7 +188,7 @@ open build/Jeonsa.app
 - **실시간 전사**는 타원의 두 번째 버튼으로 봅니다. 대화처럼 보입니다. 내 말은 오른쪽에 파란색으로, 상대의 말은 왼쪽에, 화자마다 다른 색으로 나옵니다.
 - **저장된 대화**는 전사 창 상단의 파일명을 눌러 Finder에서 찾을 수 있습니다. 같은 곳에서 녹음 전부터 마이크와 시스템 오디오의 입력 레벨을 볼 수 있습니다.
 - **설정**은 메뉴바 아이콘이나 타원 오른쪽 클릭에서 엽니다. 언어, 통화 소리, 저장 폴더, 타원 표시 여부를 바꿉니다.
-- **로그인 시 자동 실행**: 설정에서 *Open Jeonsa when you log in*을 켜면 맥을 켤 때마다 Jeonsa가 기다리고 있습니다. 먼저 `build/Jeonsa.app`을 `/Applications`로 복사해 두세요. 다시 빌드해도 로그인 항목이 가리키는 앱이 바뀌지 않습니다.
+- **로그인 시 자동 실행**을 사용하려면 Jeonsa를 응용 프로그램 폴더에 옮기고 설정에서 *Open Jeonsa when you log in*을 켜세요.
 - **종료**는 메뉴바 아이콘에서 합니다.
 
 전사는 `transcripts/` 폴더에 하루 한 파일로 이렇게 쌓입니다.
@@ -199,6 +201,8 @@ open build/Jeonsa.app
 ```
 
 > `build.sh`는 Apple Development 인증서가 있으면 그것으로 서명합니다. 없으면 임시 서명을 쓰는데, 이 경우 다시 빌드할 때마다 macOS가 권한을 새로 물을 수 있습니다.
+
+**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행한 뒤 생성된 `build/Jeonsa-macOS-arm64.zip`을 빌드한 커밋의 GitHub Release에 첨부하세요.
 
 ---
 
