@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/Core_Audio-process_taps-8E8E93" alt="Core Audio 탭">
   <img src="https://img.shields.io/badge/languages-11-success" alt="11개 언어">
   <img src="https://img.shields.io/badge/dependencies-none-success" alt="외부 의존성 없음">
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PR 환영">
+  <a href="#-기여하기"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PR 환영"></a>
 </p>
 
 <p align="center">
@@ -332,7 +332,7 @@ jeonsa/
 
 ## 🤝 기여하기
 
-이슈와 풀 리퀘스트를 환영합니다. 시작하기 좋은 일: 본인이 쓰는 언어로 실제 말소리 시험하기, "다른 앱이 마이크를 쓰는 중"보다 똑똑한 통화 판별 만들기, 로드맵의 항목들.
+**오류 제보와 수정은 언제나 환영합니다.** README의 오타, 어색한 번역, 앱이 멈추는 문제처럼 작은 것도 괜찮습니다. 이슈를 열거나 바로 풀 리퀘스트를 보내 주세요. 시작하기 좋은 일: 본인이 쓰는 언어로 실제 말소리 시험하기, "다른 앱이 마이크를 쓰는 중"보다 똑똑한 통화 판별 만들기, 로드맵의 항목들.
 
 풀 리퀘스트를 열기 전에 `./check.sh`를 돌리고, 손으로 무엇을 시험했는지 적어 주세요. 캡처는 자동으로 점검할 수 없습니다.
 
