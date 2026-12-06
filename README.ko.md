@@ -8,7 +8,7 @@
 <p align="center">
   <a href="#-로드맵"><img src="https://img.shields.io/badge/Status-초기_·_v0.1_진행_중-orange?style=for-the-badge" alt="상태"></a>
   <a href="#-설계-원칙"><img src="https://img.shields.io/badge/On--device-서버_없음_·_API_키_없음-6366F1?style=for-the-badge" alt="온디바이스"></a>
-  <a href="#-빠른-시작"><img src="https://img.shields.io/badge/Runs_on-macOS_26+-14B8A6?style=for-the-badge" alt="macOS 26+"></a>
+  <a href="#-설치"><img src="https://img.shields.io/badge/Runs_on-macOS_26+-14B8A6?style=for-the-badge" alt="macOS 26+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="라이선스"></a>
 </p>
 
@@ -40,7 +40,7 @@
 brew install --cask corados/tap/jeonsa
 ```
 
-또는 [Releases](https://github.com/Corados/jeonsa/releases/latest)에서 `Jeonsa-macOS-arm64.zip`을 내려받아 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮기세요. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다. 직접 빌드하려면 [빠른 시작](#-빠른-시작)을 보세요.
+또는 [Releases](https://github.com/Corados/jeonsa/releases/latest)에서 `Jeonsa-macOS-arm64.zip`을 내려받아 압축을 풀고 `Jeonsa.app`을 응용 프로그램 폴더로 옮기세요. macOS 26 이상이 설치된 Apple Silicon Mac이 필요합니다. 직접 빌드하려면 [소스에서 빌드](#소스에서-빌드)를 보세요.
 
 ---
 
@@ -176,15 +176,6 @@ flowchart LR
 
 **설치**는 Homebrew나 Releases 다운로드로 합니다. [설치](#-설치)를 보세요.
 
-**소스에서 빌드.** macOS 26 이상과 Xcode Command Line Tools(`xcode-select --install`)가 필요합니다. Apple Silicon Mac에서 시험했습니다.
-
-```sh
-git clone https://github.com/Corados/jeonsa.git
-cd jeonsa
-./build.sh
-open build/Jeonsa.app
-```
-
 **시작 버튼을 누르기 전에는 아무것도 녹음하지 않습니다.** Jeonsa를 열면 타원에 *Ready*가 표시됩니다. 타원의 ▶를 누르거나 메뉴바 아이콘에서 Start Recording을 고르면 시작합니다. 처음 시작할 때 macOS가 권한 세 가지를 묻습니다.
 
 | 권한 | 이유 | 거부하면 |
@@ -199,7 +190,7 @@ open build/Jeonsa.app
 - **실시간 전사**는 타원의 두 번째 버튼으로 봅니다. 대화처럼 보입니다. 내 말은 오른쪽에 파란색으로, 상대의 말은 왼쪽에, 화자마다 다른 색으로 나옵니다.
 - **저장된 대화**는 전사 창 상단의 파일명을 눌러 Finder에서 찾을 수 있습니다. 같은 곳에서 녹음 전부터 마이크와 시스템 오디오의 입력 레벨을 볼 수 있습니다.
 - **설정**은 메뉴바 아이콘이나 타원 오른쪽 클릭에서 엽니다. 언어, 통화 소리, 저장 폴더, 타원 표시 여부를 바꿉니다.
-- **로그인 시 자동 실행**을 사용하려면 Jeonsa를 응용 프로그램 폴더에 옮기고 설정에서 *Open Jeonsa when you log in*을 켜세요.
+- **로그인 시 자동 실행**은 설정에서 *Open Jeonsa when you log in*을 켜면 됩니다. Jeonsa가 응용 프로그램 폴더에 있어야 하는데, Homebrew로 설치했다면 이미 그곳에 있습니다.
 - **종료**는 메뉴바 아이콘에서 합니다.
 
 전사는 `transcripts/` 폴더에 하루 한 파일로 이렇게 쌓입니다.
@@ -210,10 +201,6 @@ open build/Jeonsa.app
 [14:10:23] Me: 그러면 로그인은 다음 주로 미루자.
 [14:10:31] Them: 네, 결제부터 끝내는 게 맞을 것 같아요.
 ```
-
-> `build.sh`는 Apple Development 인증서가 있으면 그것으로 서명합니다. 없으면 임시 서명을 쓰는데, 이 경우 다시 빌드할 때마다 macOS가 권한을 새로 물을 수 있습니다.
-
-**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행한 뒤 생성된 `build/Jeonsa-macOS-arm64.zip`을 빌드한 커밋의 GitHub Release에 첨부하세요.
 
 ---
 
@@ -335,6 +322,21 @@ jeonsa/
 **오류 제보와 수정은 언제나 환영합니다.** README의 오타, 어색한 번역, 앱이 멈추는 문제처럼 작은 것도 괜찮습니다. 이슈를 열거나 바로 풀 리퀘스트를 보내 주세요. 시작하기 좋은 일: 본인이 쓰는 언어로 실제 말소리 시험하기, "다른 앱이 마이크를 쓰는 중"보다 똑똑한 통화 판별 만들기, 로드맵의 항목들.
 
 풀 리퀘스트를 열기 전에 `./check.sh`를 돌리고, 손으로 무엇을 시험했는지 적어 주세요. 캡처는 자동으로 점검할 수 없습니다.
+
+### 소스에서 빌드
+
+macOS 26 이상과 Xcode Command Line Tools(`xcode-select --install`)가 필요합니다. Apple Silicon Mac에서 시험했습니다.
+
+```sh
+git clone https://github.com/Corados/jeonsa.git
+cd jeonsa
+./build.sh
+open build/Jeonsa.app
+```
+
+> `build.sh`는 Apple Development 인증서가 있으면 그것으로 서명합니다. 없으면 임시 서명을 쓰는데, 이 경우 다시 빌드할 때마다 macOS가 권한을 새로 물을 수 있습니다.
+
+**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행한 뒤 생성된 `build/Jeonsa-macOS-arm64.zip`을 빌드한 커밋의 GitHub Release에 첨부하세요. 그다음 [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb)의 `version`과 `sha256`을 바꿔야 Homebrew가 새 빌드를 설치합니다.
 
 ---
 
