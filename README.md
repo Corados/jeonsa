@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/Core_Audio-process_taps-8E8E93" alt="Core Audio taps">
   <img src="https://img.shields.io/badge/languages-11-success" alt="11 languages">
   <img src="https://img.shields.io/badge/dependencies-none-success" alt="No dependencies">
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome">
+  <a href="#-contributing"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome"></a>
 </p>
 
 <p align="center">
@@ -332,7 +332,7 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome. Good places to start: testing with real speech in a language you speak, making call detection smarter than "another app is using the microphone", and anything on the roadmap.
+**Bug reports and fixes are always welcome**, no matter how small: a typo in the README, a wrong translation, or a crash. Open an issue, or send a pull request directly. Good places to start: testing with real speech in a language you speak, making call detection smarter than "another app is using the microphone", and anything on the roadmap.
 
 Please run `./check.sh` before opening a pull request, and say what you tested by hand: capture cannot be checked automatically.
 
