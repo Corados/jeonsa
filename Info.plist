@@ -15,9 +15,9 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1</string>
+    <string>0.2.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>26.0</string>
     <key>NSHighResolutionCapable</key>
@@ -32,5 +32,13 @@
     <string>Jeonsa saves transcripts in a folder on your Desktop.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Jeonsa turns speech into text on this Mac.</string>
+    <key>SUFeedURL</key>
+    <string>https://github.com/Corados/jeonsa/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>CybEhMiBR+uj23I4Mo78m3we5CF0517WyQTQYFucu3U=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
 </dict>
 </plist>

@@ -138,7 +138,7 @@ A translucent pill floats on screen. Its red dot grows while speech is heard, an
 <td valign="top">
 
 ### 🔒 4. Built to Be Left On
-Stopping releases the microphone and turns off the macOS recording indicator. Recording also pauses automatically when the screen locks or the Mac sleeps.
+Stopping releases the microphone and turns off the macOS recording indicator. While recording, the Mac stays awake so a long lecture is not cut short. Locking the screen pauses recording; closing the lid ends the session.
 
 </td>
 </tr>
@@ -176,7 +176,7 @@ flowchart LR
 
 **Install** with Homebrew or the Releases download, as shown in [Install](#-install).
 
-**Nothing is recorded until you press start.** Jeonsa opens with the pill showing *Ready*; press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time you do, macOS asks for three permissions:
+**Recording starts when Jeonsa opens and whenever you open the lid**, and ends when you close the lid. To start only by hand, turn off *Record automatically* in Settings; then press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time recording starts, macOS asks for three permissions:
 
 | Permission | Why | If you decline |
 |---|---|---|
@@ -190,7 +190,7 @@ flowchart LR
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
-- **Open at login** by turning on *Open Jeonsa when you log in* in Settings. Jeonsa must be in Applications; Homebrew already puts it there.
+- **Open at login** is on while *Record automatically* is on, so recording starts as soon as you open the Mac. To open Jeonsa at login without recording, turn off *Record automatically* and keep *Open Jeonsa when you log in*. Jeonsa must be in Applications; Homebrew already puts it there.
 - **Quit** from the menu bar icon.
 
 Your transcripts look like this, one file per day in `transcripts/`:
@@ -298,13 +298,13 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 - [x] Call detection, echo cancellation during calls
 - [x] 11 languages, up to five at once with automatic selection
 - [x] Floating pill, menu bar item, Settings
-- [x] Manual stop, auto-pause on lock and sleep
+- [x] Manual stop, auto-pause on lock, session ends when the lid closes, Mac stays awake while recording
 - [ ] Keep the audio for a grace period, with a "keep this conversation" action
 - [ ] Split the transcript into conversations with a heading for each
 - [ ] Tell speakers apart when several people share one source
 - [ ] Write a guide file in the folder so an assistant knows the layout without being told
 - [x] Open at login
-- [ ] Global shortcut for pause, stay awake during a conversation
+- [ ] Global shortcut for pause
 
 <details>
 <summary><strong>Later</strong></summary>
@@ -336,7 +336,7 @@ open build/Jeonsa.app
 
 > `build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
 
-**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. After it succeeds, attach `build/Jeonsa-macOS-arm64.zip` to the GitHub Release for the commit you built. Then update `version` and `sha256` in [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb) so Homebrew installs the new build.
+**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist`; installed apps update only to a higher `CFBundleVersion`. Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. It signs the update with the Sparkle key in your keychain (back it up with `.build/artifacts/sparkle/Sparkle/bin/generate_keys -x FILE`; without it no further update can be shipped). After it succeeds, create the GitHub Release tagged `v` plus the version and attach both `build/Jeonsa-macOS-arm64.zip` and `build/appcast.xml`. Installed copies pick it up on their own. Then update `version` and `sha256` in [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb) so Homebrew installs the new build.
 
 ---
 
@@ -345,7 +345,7 @@ open build/Jeonsa.app
 <details>
 <summary><strong>Does anything leave my Mac?</strong></summary>
 
-No audio and no text. Jeonsa has no server, no account, no analytics and no error reporting, and the app makes no network requests of its own. The one exception belongs to macOS: the first time you use a language, the system downloads Apple's speech model for it.
+No audio and no text. Jeonsa has no server, no account, no analytics and no error reporting, and the only network request the app makes is the update check: it downloads the release list from GitHub, sending nothing about you or your transcripts. Turn off *Update automatically* in Settings to stop it. The other exception belongs to macOS: the first time you use a language, the system downloads Apple's speech model for it.
 </details>
 
 <details>

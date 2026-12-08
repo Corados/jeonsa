@@ -1,5 +1,16 @@
 import AVFoundation
 import CoreAudio
+import IOKit
+
+/// The MacBook lid. Always open on Macs without one.
+enum Lid {
+    static var isClosed: Bool {
+        let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        defer { IOObjectRelease(root) }
+        let state = IORegistryEntryCreateCFProperty(root, "AppleClamshellState" as CFString, kCFAllocatorDefault, 0)
+        return state?.takeRetainedValue() as? Bool ?? false
+    }
+}
 
 /// Microphone input. Restarts itself when the input device changes (AirPods connecting, for example).
 final class MicCapture {

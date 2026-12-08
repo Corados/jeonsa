@@ -68,6 +68,12 @@ enum Settings {
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "callAudio") }
     }
 
+    /// Start recording when Jeonsa opens and whenever the lid opens. On by default.
+    static var autoStart: Bool {
+        get { UserDefaults.standard.object(forKey: "autoStart") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "autoStart") }
+    }
+
     static var showPill: Bool {
         get { UserDefaults.standard.object(forKey: "showPill") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "showPill") }
@@ -163,7 +169,9 @@ final class AppModel: ObservableObject {
     enum Problem { case microphoneDenied, other }
 
     /// Jeonsa opens idle: nothing is recorded, and no permission is asked for, until the user presses start.
-    @Published private(set) var phase = Phase.idle
+    @Published private(set) var phase = Phase.idle {
+        didSet { holdAwake() }
+    }
     /// What went wrong, when `phase` is `.failed`.
     @Published private(set) var problem: Problem?
     /// A sentence explaining the current state: progress while starting, the cause when failed.
@@ -172,8 +180,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var notice: String?
     @Published private(set) var entries: [TranscriptEntry] = []
     @Published private var lastSavedFile: URL?
-    /// True while Jeonsa has paused itself because the screen is locked or the Mac is asleep.
-    @Published private(set) var paused = false
+    /// True while Jeonsa has paused itself because the screen is locked.
+    @Published private(set) var paused = false {
+        didSet { holdAwake() }
+    }
     @Published private(set) var speaking = false
     @Published private(set) var inCall = false
     @Published private(set) var languages = Settings.languages
@@ -184,6 +194,9 @@ final class AppModel: ObservableObject {
             Settings.callAudio = callAudio
             restart()
         }
+    }
+    @Published var autoStart = Settings.autoStart {
+        didSet { Settings.autoStart = autoStart }
     }
     @Published var showPill = Settings.showPill {
         didSet { Settings.showPill = showPill }
@@ -201,6 +214,7 @@ final class AppModel: ObservableObject {
     private var them: Transcriber?
     private var timer: Timer?
     private var ticks = 0
+    private var lidOpenSeen = false
     private var restarting: Task<Void, Never>?
     private let echoCancelAllowed = UserDefaults.standard.object(forKey: "micEchoCancel") as? Bool ?? true
     private let echoGuardDB = UserDefaults.standard.object(forKey: "echoGuardDB") as? Float ?? 12
@@ -231,7 +245,7 @@ final class AppModel: ObservableObject {
         case .starting, .failed: detail
         case .stopping: "Saving the last words of this session."
         case .recording:
-            if paused { "Paused while the screen is locked or the Mac is asleep." }
+            if paused { "Paused while the screen is locked." }
             else if capturingCall { "Transcribing you and the other side of your call." }
             else { "Transcribing what the microphone hears." }
         }
@@ -256,6 +270,7 @@ final class AppModel: ObservableObject {
         guard phase == .idle else { return }
         phase = .starting
         sessionID = UUID()
+        lidOpenSeen = false
         lastSavedFile = nil
         entries = []
         store.beginSession()
@@ -377,8 +392,26 @@ final class AppModel: ObservableObject {
 
     // MARK: Lock and sleep
 
-    /// The screen locked or the Mac is going to sleep: stop listening so that people nearby are not recorded
-    /// while the user is away.
+    private var awake: NSObjectProtocol?
+    var keepsMacAwake: Bool { awake != nil }
+
+    /// While recording, the display and the Mac stay awake. Otherwise an idle screen locks itself after a few
+    /// minutes and the pause below cuts a long lecture short. Locking the screen yourself still pauses.
+    // ponytail: the display stays lit for the whole session; dim it instead if battery life becomes a complaint.
+    private func holdAwake() {
+        let wanted = (phase == .starting || phase == .recording) && !paused
+        if wanted, awake == nil {
+            awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled],
+                                                          reason: "Jeonsa is recording")
+            Log.write("Keeping the Mac awake while recording")
+        } else if !wanted, let awake {
+            ProcessInfo.processInfo.endActivity(awake)
+            self.awake = nil
+            Log.write("Letting the Mac sleep")
+        }
+    }
+
+    /// The screen locked: stop listening so that people nearby are not recorded while the user is away.
     func systemWentAway() {
         setPaused(true)
     }
@@ -490,6 +523,18 @@ final class AppModel: ObservableObject {
     }
 
     private func tick() {
+        // Closing the lid ends the session. The Mac does not always sleep at once, so read the lid itself.
+        // Only a close seen during the session counts, so recording with the lid already shut (an external
+        // display) still works.
+        if Lid.isClosed {
+            if lidOpenSeen {
+                Log.write("The lid closed; ending the session")
+                stop()
+                return
+            }
+        } else {
+            lidOpenSeen = true
+        }
         guard !paused else { return }
         ticks += 1
         if ticks % 10 == 0 {   // every 2 s

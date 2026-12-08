@@ -1,11 +1,15 @@
 import AppKit
 import Combine
+import ServiceManagement
+import Sparkle
 import SwiftUI
 
 /// Owns the floating pill, the menu bar item and the windows, and relays lock and sleep events to the model.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = AppModel()
+    /// Checks the GitHub Releases feed and installs signed updates when Jeonsa quits, so a recording is never cut off.
+    private let updates = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var pill: NSPanel?
     private var pillContent: NSView?
     private var statusItem: NSStatusItem?
@@ -13,6 +17,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var windows: [String: NSWindow] = [:]
     private var observation: AnyCancellable?
     private var screenLocked = false
+    private var lidWatch: Timer?
+    private var lidWasClosed = Lid.isClosed
+    /// Set when Jeonsa opens or the lid opens; recording starts as soon as nothing is in the way.
+    private var startPending = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         makeStatusItem()
@@ -23,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         observation = model.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }
         // `--start` begins recording at launch instead of waiting for the start button. Used for measurements.
         if CommandLine.arguments.contains("--start") { model.begin() }
+        startPending = model.autoStart
+        watchLid()
+        openAtLoginOnce()
         // `--sample` fills the transcript with a made-up conversation, for checking the interface and for screenshots.
         if CommandLine.arguments.contains("--sample") { model.loadSample() }
         Task {
@@ -145,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add(model.showPill ? "Hide Floating Pill" : "Show Floating Pill", #selector(togglePill), to: menu)
         add("Settings…", #selector(showSettings), to: menu, key: ",")
+        menu.addItem(withTitle: "Check for Updates…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updates
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Jeonsa", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
@@ -174,7 +186,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showSettings() {
-        present("settings", title: "Jeonsa Settings", resizable: false) { SettingsView(model: model) }
+        present("settings", title: "Jeonsa Settings", resizable: false) { SettingsView(model: model, updater: updates.updater) }
     }
 
     private func present(_ key: String, title: String, resizable: Bool, @ViewBuilder content: () -> some View) {
@@ -193,9 +205,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate()
     }
 
+    /// Automatic recording is on by default, and it means Jeonsa opens at login. Set that up once, the first time
+    /// Jeonsa runs from Applications; after that the switch in Settings decides.
+    private func openAtLoginOnce() {
+        let key = "autoStartLoginItemSet"
+        guard model.autoStart, !UserDefaults.standard.bool(forKey: key), Bundle.main.bundlePath.hasPrefix("/Applications/") else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        do {
+            try SMAppService.mainApp.register()
+            Log.write("Set to open at login")
+        } catch {
+            Log.write("Could not set Jeonsa to open at login: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: Lid
+
+    /// Opening the lid starts recording when automatic start is on. Closing it is handled by the model,
+    /// which ends the session. Waits for an unlocked screen and for a closing session to finish saving.
+    // ponytail: polls once a second; switch to an IOKit clamshell notification if that ever shows up in CPU use.
+    private func watchLid() {
+        lidWatch = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkLid() }
+        }
+        checkLid()
+    }
+
+    private func checkLid() {
+        let closed = Lid.isClosed
+        if lidWasClosed, !closed, model.autoStart { startPending = true }
+        lidWasClosed = closed
+        guard startPending else { return }
+        if !model.autoStart || closed || model.phase == .recording || model.phase == .starting || model.phase == .failed {
+            startPending = false
+        } else if model.phase == .idle, !screenLocked {
+            startPending = false
+            Log.write("Starting automatically")
+            model.begin()
+        }
+    }
+
     // MARK: Lock and sleep
 
-    /// Recording pauses while the screen is locked or the Mac sleeps, and resumes when the user is back.
+    /// Recording pauses while the screen is locked and resumes when the user is back.
+    /// Sleep ends the session: while recording the Mac never sleeps on its own, so sleep means the lid was closed.
     private func watchLockAndSleep() {
         let distributed = DistributedNotificationCenter.default()
         distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
@@ -212,11 +265,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let workspace = NSWorkspace.shared.notificationCenter
         workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.model.systemWentAway() }
-        }
-        workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            // If the screen is locked on wake, wait for the unlock instead.
-            MainActor.assumeIsolated { if self?.screenLocked == false { self?.model.systemCameBack() } }
+            MainActor.assumeIsolated {
+                Log.write("The Mac is going to sleep; ending the session")
+                self?.model.stop()
+            }
         }
     }
 }

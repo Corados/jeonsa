@@ -138,7 +138,7 @@ Jeonsa는 불편함에서 시작하지 않았습니다. **일의 효율을 높�
 <td valign="top">
 
 ### 🔒 4. 켜 두어도 되도록
-녹음을 정지하면 마이크를 내려놓고 macOS의 녹음 표시가 꺼집니다. 화면이 잠기거나 맥이 잠들면 자동으로 일시정지합니다.
+녹음을 정지하면 마이크를 내려놓고 macOS의 녹음 표시가 꺼집니다. 녹음 중에는 맥이 잠들지 않아 긴 수업도 끊기지 않습니다. 화면을 잠그면 일시정지하고, 덮개를 닫으면 세션을 끝냅니다.
 
 </td>
 </tr>
@@ -176,7 +176,7 @@ flowchart LR
 
 **설치**는 Homebrew나 Releases 다운로드로 합니다. [설치](#-설치)를 보세요.
 
-**시작 버튼을 누르기 전에는 아무것도 녹음하지 않습니다.** Jeonsa를 열면 타원에 *Ready*가 표시됩니다. 타원의 ▶를 누르거나 메뉴바 아이콘에서 Start Recording을 고르면 시작합니다. 처음 시작할 때 macOS가 권한 세 가지를 묻습니다.
+**Jeonsa를 열 때와 덮개를 열 때마다 녹음을 시작하고**, 덮개를 닫으면 끝냅니다. 직접 누를 때만 시작하려면 설정에서 *Record automatically*를 끄세요. 그때는 타원의 ▶를 누르거나 메뉴바 아이콘에서 Start Recording을 고르면 시작합니다. 처음 녹음을 시작할 때 macOS가 권한 세 가지를 묻습니다.
 
 | 권한 | 이유 | 거부하면 |
 |---|---|---|
@@ -190,7 +190,7 @@ flowchart LR
 - **실시간 전사**는 타원의 두 번째 버튼으로 봅니다. 대화처럼 보입니다. 내 말은 오른쪽에 파란색으로, 상대의 말은 왼쪽에, 화자마다 다른 색으로 나옵니다.
 - **저장된 대화**는 전사 창 상단의 파일명을 눌러 Finder에서 찾을 수 있습니다. 같은 곳에서 녹음 전부터 마이크와 시스템 오디오의 입력 레벨을 볼 수 있습니다.
 - **설정**은 메뉴바 아이콘이나 타원 오른쪽 클릭에서 엽니다. 언어, 통화 소리, 저장 폴더, 타원 표시 여부를 바꿉니다.
-- **로그인 시 자동 실행**은 설정에서 *Open Jeonsa when you log in*을 켜면 됩니다. Jeonsa가 응용 프로그램 폴더에 있어야 하는데, Homebrew로 설치했다면 이미 그곳에 있습니다.
+- **로그인 시 자동 실행**은 *Record automatically*가 켜져 있으면 함께 켜집니다. 그래서 Mac을 열자마자 녹음이 시작됩니다. 녹음 없이 앱만 열리게 하려면 *Record automatically*를 끄고 *Open Jeonsa when you log in*만 켜 두세요. Jeonsa가 응용 프로그램 폴더에 있어야 하는데, Homebrew로 설치했다면 이미 그곳에 있습니다.
 - **종료**는 메뉴바 아이콘에서 합니다.
 
 전사는 `transcripts/` 폴더에 하루 한 파일로 이렇게 쌓입니다.
@@ -298,13 +298,13 @@ jeonsa/
 - [x] 통화 판별, 통화 중 에코 제거
 - [x] 11개 언어, 다섯 개까지 동시에 켜고 자동 선택
 - [x] 떠 있는 타원, 메뉴바 아이콘, 설정
-- [x] 수동 녹음 정지, 잠금·잠자기 때 자동 일시정지
+- [x] 수동 녹음 정지, 잠금 때 자동 일시정지, 덮개를 닫으면 세션 종료, 녹음 중 잠자기 방지
 - [ ] 오디오를 유예 기간 동안 보관하고, "이 대화 보관" 기능 넣기
 - [ ] 전사를 대화 단위로 나누고 대화마다 제목 줄 붙이기
 - [ ] 한 입력에 여러 사람이 섞였을 때 화자 구분하기
 - [ ] 폴더에 안내 파일을 써서, 설명하지 않아도 AI가 구조를 알게 하기
 - [x] 로그인 시 자동 실행
-- [ ] 일시정지 전역 단축키, 대화 중 잠자기 방지
+- [ ] 일시정지 전역 단축키
 
 <details>
 <summary><strong>그 뒤</strong></summary>
@@ -336,7 +336,7 @@ open build/Jeonsa.app
 
 > `build.sh`는 Apple Development 인증서가 있으면 그것으로 서명합니다. 없으면 임시 서명을 쓰는데, 이 경우 다시 빌드할 때마다 macOS가 권한을 새로 물을 수 있습니다.
 
-**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행한 뒤 생성된 `build/Jeonsa-macOS-arm64.zip`을 빌드한 커밋의 GitHub Release에 첨부하세요. 그다음 [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb)의 `version`과 `sha256`을 바꿔야 Homebrew가 새 빌드를 설치합니다.
+**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. 먼저 `Info.plist`의 `CFBundleShortVersionString`과 `CFBundleVersion`을 올리세요. 설치된 앱은 `CFBundleVersion`이 더 높을 때만 업데이트합니다. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행하면 키체인의 Sparkle 키로 업데이트에 서명합니다(`.build/artifacts/sparkle/Sparkle/bin/generate_keys -x FILE`로 백업하세요. 키를 잃으면 이후 업데이트를 낼 수 없습니다). 성공하면 `v`와 버전을 붙인 태그로 GitHub Release를 만들고 `build/Jeonsa-macOS-arm64.zip`과 `build/appcast.xml`을 함께 첨부하세요. 설치된 앱이 알아서 받아 갑니다. 그다음 [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb)의 `version`과 `sha256`을 바꿔야 Homebrew가 새 빌드를 설치합니다.
 
 ---
 
@@ -345,7 +345,7 @@ open build/Jeonsa.app
 <details>
 <summary><strong>맥 밖으로 나가는 것이 있나요?</strong></summary>
 
-오디오도 글도 나가지 않습니다. Jeonsa에는 서버, 계정, 사용 통계, 오류 수집이 없고, 앱은 스스로 어떤 네트워크 요청도 하지 않습니다. 예외 하나는 macOS의 몫입니다. 어떤 언어를 처음 쓸 때 시스템이 Apple의 음성 모델을 내려받습니다.
+오디오도 글도 나가지 않습니다. Jeonsa에는 서버, 계정, 사용 통계, 오류 수집이 없고, 앱이 하는 네트워크 요청은 업데이트 확인 하나뿐입니다. GitHub에서 릴리스 목록을 내려받을 뿐, 사용자나 전사 내용에 관한 것은 아무것도 보내지 않습니다. 설정에서 *Update automatically*를 끄면 이것도 멈춥니다. 다른 예외는 macOS의 몫입니다. 어떤 언어를 처음 쓸 때 시스템이 Apple의 음성 모델을 내려받습니다.
 </details>
 
 <details>
