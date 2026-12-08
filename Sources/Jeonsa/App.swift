@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import ServiceManagement
 import Sparkle
 import SwiftUI
 
@@ -32,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if CommandLine.arguments.contains("--start") { model.begin() }
         startPending = model.autoStart
         watchLid()
+        openAtLoginOnce()
         // `--sample` fills the transcript with a made-up conversation, for checking the interface and for screenshots.
         if CommandLine.arguments.contains("--sample") { model.loadSample() }
         Task {
@@ -201,6 +203,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         windows[key]?.makeKeyAndOrderFront(nil)
         NSApp.activate()
+    }
+
+    /// Automatic recording is on by default, and it means Jeonsa opens at login. Set that up once, the first time
+    /// Jeonsa runs from Applications; after that the switch in Settings decides.
+    private func openAtLoginOnce() {
+        let key = "autoStartLoginItemSet"
+        guard model.autoStart, !UserDefaults.standard.bool(forKey: key), Bundle.main.bundlePath.hasPrefix("/Applications/") else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        do {
+            try SMAppService.mainApp.register()
+            Log.write("Set to open at login")
+        } catch {
+            Log.write("Could not set Jeonsa to open at login: \(error.localizedDescription)")
+        }
     }
 
     // MARK: Lid

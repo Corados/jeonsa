@@ -304,14 +304,14 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
+                Toggle("Record automatically", isOn: Binding(get: { model.autoStart }, set: setRecordsAutomatically))
                 Toggle("Open Jeonsa when you log in", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
-                Toggle("Start recording when Jeonsa opens or the lid opens", isOn: $model.autoStart)
                 Toggle("Show the floating pill", isOn: $model.showPill)
                 Toggle("Update automatically", isOn: Binding(get: { updatesAutomatically ?? updater.automaticallyDownloadsUpdates }, set: setUpdatesAutomatically))
             } header: {
                 Text("General")
             } footer: {
-                Text(loginItemError ?? "Closing the lid ends the recording. With automatic start off, Jeonsa waits for you to press start. It stays available from the menu bar when the pill is hidden. New versions from GitHub are installed when Jeonsa quits, never during a recording.")
+                Text(loginItemError ?? "Recording automatically, Jeonsa opens when you log in and starts recording when it opens or the lid opens. Closing the lid ends the recording. Turned off, Jeonsa waits for you to press start. It stays available from the menu bar when the pill is hidden. New versions from GitHub are installed when Jeonsa quits, never during a recording.")
             }
             Section {
                 ForEach(Settings.catalog, id: \.id) { language in
@@ -352,6 +352,13 @@ struct SettingsView: View {
         updater.automaticallyChecksForUpdates = enabled
         updater.automaticallyDownloadsUpdates = enabled
         updatesAutomatically = enabled
+    }
+
+    /// Turning automatic recording on also opens Jeonsa at login, so the Mac records from the moment it is opened.
+    /// Turning it off leaves the login item alone; the switch below controls it.
+    private func setRecordsAutomatically(_ enabled: Bool) {
+        model.autoStart = enabled
+        if enabled, !opensAtLogin { setOpensAtLogin(true) }
     }
 
     private func setOpensAtLogin(_ enabled: Bool) {

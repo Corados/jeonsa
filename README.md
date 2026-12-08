@@ -176,7 +176,7 @@ flowchart LR
 
 **Install** with Homebrew or the Releases download, as shown in [Install](#-install).
 
-**Recording starts when Jeonsa opens and whenever you open the lid**, and ends when you close the lid. To start only by hand, turn off *Start recording when Jeonsa opens or the lid opens* in Settings; then press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time recording starts, macOS asks for three permissions:
+**Recording starts when Jeonsa opens and whenever you open the lid**, and ends when you close the lid. To start only by hand, turn off *Record automatically* in Settings; then press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time recording starts, macOS asks for three permissions:
 
 | Permission | Why | If you decline |
 |---|---|---|
@@ -190,7 +190,7 @@ flowchart LR
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
-- **Open at login** by turning on *Open Jeonsa when you log in* in Settings. Jeonsa must be in Applications; Homebrew already puts it there.
+- **Open at login** is on while *Record automatically* is on, so recording starts as soon as you open the Mac. To open Jeonsa at login without recording, turn off *Record automatically* and keep *Open Jeonsa when you log in*. Jeonsa must be in Applications; Homebrew already puts it there.
 - **Quit** from the menu bar icon.
 
 Your transcripts look like this, one file per day in `transcripts/`:
