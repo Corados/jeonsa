@@ -305,12 +305,13 @@ struct SettingsView: View {
         Form {
             Section {
                 Toggle("Open Jeonsa when you log in", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
+                Toggle("Start recording when Jeonsa opens or the lid opens", isOn: $model.autoStart)
                 Toggle("Show the floating pill", isOn: $model.showPill)
                 Toggle("Update automatically", isOn: Binding(get: { updatesAutomatically ?? updater.automaticallyDownloadsUpdates }, set: setUpdatesAutomatically))
             } header: {
                 Text("General")
             } footer: {
-                Text(loginItemError ?? "Jeonsa opens ready and does not record until you press start. It stays available from the menu bar when the pill is hidden. New versions from GitHub are installed when Jeonsa quits, never during a recording.")
+                Text(loginItemError ?? "Closing the lid ends the recording. With automatic start off, Jeonsa waits for you to press start. It stays available from the menu bar when the pill is hidden. New versions from GitHub are installed when Jeonsa quits, never during a recording.")
             }
             Section {
                 ForEach(Settings.catalog, id: \.id) { language in

@@ -176,7 +176,7 @@ flowchart LR
 
 **설치**는 Homebrew나 Releases 다운로드로 합니다. [설치](#-설치)를 보세요.
 
-**시작 버튼을 누르기 전에는 아무것도 녹음하지 않습니다.** Jeonsa를 열면 타원에 *Ready*가 표시됩니다. 타원의 ▶를 누르거나 메뉴바 아이콘에서 Start Recording을 고르면 시작합니다. 처음 시작할 때 macOS가 권한 세 가지를 묻습니다.
+**Jeonsa를 열 때와 덮개를 열 때마다 녹음을 시작하고**, 덮개를 닫으면 끝냅니다. 직접 누를 때만 시작하려면 설정에서 *Start recording when Jeonsa opens or the lid opens*를 끄세요. 그때는 타원의 ▶를 누르거나 메뉴바 아이콘에서 Start Recording을 고르면 시작합니다. 처음 녹음을 시작할 때 macOS가 권한 세 가지를 묻습니다.
 
 | 권한 | 이유 | 거부하면 |
 |---|---|---|

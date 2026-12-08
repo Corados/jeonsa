@@ -176,7 +176,7 @@ flowchart LR
 
 **Install** with Homebrew or the Releases download, as shown in [Install](#-install).
 
-**Nothing is recorded until you press start.** Jeonsa opens with the pill showing *Ready*; press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time you do, macOS asks for three permissions:
+**Recording starts when Jeonsa opens and whenever you open the lid**, and ends when you close the lid. To start only by hand, turn off *Start recording when Jeonsa opens or the lid opens* in Settings; then press ▶ on the pill, or choose Start Recording from the menu bar icon. The first time recording starts, macOS asks for three permissions:
 
 | Permission | Why | If you decline |
 |---|---|---|
