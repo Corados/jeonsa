@@ -68,6 +68,12 @@ enum Settings {
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "callAudio") }
     }
 
+    /// Start recording when Jeonsa opens and whenever the lid opens. On by default.
+    static var autoStart: Bool {
+        get { UserDefaults.standard.object(forKey: "autoStart") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "autoStart") }
+    }
+
     static var showPill: Bool {
         get { UserDefaults.standard.object(forKey: "showPill") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "showPill") }
@@ -188,6 +194,9 @@ final class AppModel: ObservableObject {
             Settings.callAudio = callAudio
             restart()
         }
+    }
+    @Published var autoStart = Settings.autoStart {
+        didSet { Settings.autoStart = autoStart }
     }
     @Published var showPill = Settings.showPill {
         didSet { Settings.showPill = showPill }
