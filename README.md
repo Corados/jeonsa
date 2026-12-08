@@ -138,7 +138,7 @@ A translucent pill floats on screen. Its red dot grows while speech is heard, an
 <td valign="top">
 
 ### 🔒 4. Built to Be Left On
-Stopping releases the microphone and turns off the macOS recording indicator. Recording also pauses automatically when the screen locks or the Mac sleeps.
+Stopping releases the microphone and turns off the macOS recording indicator. While recording, the Mac stays awake so a long lecture is not cut short. Locking the screen pauses recording; closing the lid ends the session.
 
 </td>
 </tr>
@@ -298,13 +298,13 @@ A diagnostic log is written to `~/Library/Logs/Jeonsa.log`. It records capture s
 - [x] Call detection, echo cancellation during calls
 - [x] 11 languages, up to five at once with automatic selection
 - [x] Floating pill, menu bar item, Settings
-- [x] Manual stop, auto-pause on lock and sleep
+- [x] Manual stop, auto-pause on lock, session ends when the lid closes, Mac stays awake while recording
 - [ ] Keep the audio for a grace period, with a "keep this conversation" action
 - [ ] Split the transcript into conversations with a heading for each
 - [ ] Tell speakers apart when several people share one source
 - [ ] Write a guide file in the folder so an assistant knows the layout without being told
 - [x] Open at login
-- [ ] Global shortcut for pause, stay awake during a conversation
+- [ ] Global shortcut for pause
 
 <details>
 <summary><strong>Later</strong></summary>
