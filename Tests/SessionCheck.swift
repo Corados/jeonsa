@@ -21,6 +21,10 @@ final class SystemCapture {
     func stop() { Self.sink = nil }
 }
 
+enum Lid {
+    static var isClosed = false
+}
+
 enum CoreAudioObject {
     static func otherProcessUsingMic() -> Bool { false }
 }
@@ -43,6 +47,11 @@ struct SessionCheck {
         model.begin()
         model.begin()
         try await wait("first session to start") { model.phase == .recording }
+        precondition(model.keepsMacAwake, "A long recording would stop when the idle screen locks")
+        model.systemWentAway()
+        precondition(!model.keepsMacAwake)
+        model.systemCameBack()
+        precondition(model.keepsMacAwake)
         try await play(args[2], into: MicCapture.sink) { model.meters.mic }
         try await wait("microphone text to appear") { model.entries.contains { $0.text.contains("결제") } }
         try await play(args[3], into: SystemCapture.sink) { model.meters.system }
@@ -50,6 +59,7 @@ struct SessionCheck {
         precondition(model.entries.isEmpty && model.phase == .stopping)
         model.begin() // A fast second click while the recognizers are still finishing.
         try await wait("last words to save") { model.phase == .idle }
+        precondition(!model.keepsMacAwake)
         precondition(model.entries.isEmpty && MicCapture.sink == nil && SystemCapture.sink == nil)
         precondition(model.meters.mic == -120 && model.meters.system == -120)
         let first = try String(contentsOf: file, encoding: .utf8)
@@ -61,8 +71,9 @@ struct SessionCheck {
         try await wait("second session to start") { model.phase == .recording }
         precondition(model.entries.isEmpty)
         try await play(args[3], into: MicCapture.sink) { model.meters.mic }
-        model.stop()
+        Lid.isClosed = true // Closing the lid ends the session.
         try await wait("second session to finish") { model.phase == .idle }
+        Lid.isClosed = false
         let both = try String(contentsOf: model.transcriptFile, encoding: .utf8)
         precondition(both.hasPrefix(first) && model.entries.isEmpty)
         let second = both.dropFirst(first.count)

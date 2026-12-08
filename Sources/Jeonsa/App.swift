@@ -12,7 +12,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var menuClickMonitors: [Any] = []
     private var windows: [String: NSWindow] = [:]
     private var observation: AnyCancellable?
-    private var screenLocked = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         makeStatusItem()
@@ -195,28 +194,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Lock and sleep
 
-    /// Recording pauses while the screen is locked or the Mac sleeps, and resumes when the user is back.
+    /// Recording pauses while the screen is locked and resumes when the user is back.
+    /// Sleep ends the session: while recording the Mac never sleeps on its own, so sleep means the lid was closed.
     private func watchLockAndSleep() {
         let distributed = DistributedNotificationCenter.default()
         distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.screenLocked = true
                 self?.model.systemWentAway()
             }
         }
         distributed.addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.screenLocked = false
                 self?.model.systemCameBack()
             }
         }
         let workspace = NSWorkspace.shared.notificationCenter
         workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.model.systemWentAway() }
-        }
-        workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            // If the screen is locked on wake, wait for the unlock instead.
-            MainActor.assumeIsolated { if self?.screenLocked == false { self?.model.systemCameBack() } }
+            MainActor.assumeIsolated {
+                Log.write("The Mac is going to sleep; ending the session")
+                self?.model.stop()
+            }
         }
     }
 }
