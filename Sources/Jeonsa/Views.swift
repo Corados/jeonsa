@@ -1,4 +1,5 @@
 import ServiceManagement
+import Sparkle
 import SwiftUI
 
 /// The translucent pill that floats on screen: shows whether Jeonsa is listening and starts or stops it.
@@ -295,7 +296,9 @@ struct LevelsView: View {
 /// Transcription languages, call audio, where files are saved, and whether the pill is shown.
 struct SettingsView: View {
     @ObservedObject var model: AppModel
+    let updater: SPUUpdater
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var updatesAutomatically: Bool?
     @State private var loginItemError: String?
 
     var body: some View {
@@ -303,10 +306,11 @@ struct SettingsView: View {
             Section {
                 Toggle("Open Jeonsa when you log in", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
                 Toggle("Show the floating pill", isOn: $model.showPill)
+                Toggle("Update automatically", isOn: Binding(get: { updatesAutomatically ?? updater.automaticallyDownloadsUpdates }, set: setUpdatesAutomatically))
             } header: {
                 Text("General")
             } footer: {
-                Text(loginItemError ?? "Jeonsa opens ready and does not record until you press start. It stays available from the menu bar when the pill is hidden.")
+                Text(loginItemError ?? "Jeonsa opens ready and does not record until you press start. It stays available from the menu bar when the pill is hidden. New versions from GitHub are installed when Jeonsa quits, never during a recording.")
             }
             Section {
                 ForEach(Settings.catalog, id: \.id) { language in
@@ -341,6 +345,12 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 460, height: 720)
+    }
+
+    private func setUpdatesAutomatically(_ enabled: Bool) {
+        updater.automaticallyChecksForUpdates = enabled
+        updater.automaticallyDownloadsUpdates = enabled
+        updatesAutomatically = enabled
     }
 
     private func setOpensAtLogin(_ enabled: Bool) {

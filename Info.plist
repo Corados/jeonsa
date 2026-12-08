@@ -32,5 +32,13 @@
     <string>Jeonsa saves transcripts in a folder on your Desktop.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Jeonsa turns speech into text on this Mac.</string>
+    <key>SUFeedURL</key>
+    <string>https://github.com/Corados/jeonsa/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>CybEhMiBR+uj23I4Mo78m3we5CF0517WyQTQYFucu3U=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
 </dict>
 </plist>

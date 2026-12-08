@@ -336,7 +336,7 @@ open build/Jeonsa.app
 
 > `build.sh`는 Apple Development 인증서가 있으면 그것으로 서명합니다. 없으면 임시 서명을 쓰는데, 이 경우 다시 빌드할 때마다 macOS가 권한을 새로 물을 수 있습니다.
 
-**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행한 뒤 생성된 `build/Jeonsa-macOS-arm64.zip`을 빌드한 커밋의 GitHub Release에 첨부하세요. 그다음 [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb)의 `version`과 `sha256`을 바꿔야 Homebrew가 새 빌드를 설치합니다.
+**릴리스 패키지 만들기.** Apple Silicon Mac에 Developer ID Application 서명 인증서를 설치하고 [notarytool 키체인 프로필](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)을 설정하세요. 먼저 `Info.plist`의 `CFBundleShortVersionString`과 `CFBundleVersion`을 올리세요. 설치된 앱은 `CFBundleVersion`이 더 높을 때만 업데이트합니다. `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`을 실행하면 키체인의 Sparkle 키로 업데이트에 서명합니다(`.build/artifacts/sparkle/Sparkle/bin/generate_keys -x FILE`로 백업하세요. 키를 잃으면 이후 업데이트를 낼 수 없습니다). 성공하면 `v`와 버전을 붙인 태그로 GitHub Release를 만들고 `build/Jeonsa-macOS-arm64.zip`과 `build/appcast.xml`을 함께 첨부하세요. 설치된 앱이 알아서 받아 갑니다. 그다음 [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb)의 `version`과 `sha256`을 바꿔야 Homebrew가 새 빌드를 설치합니다.
 
 ---
 
@@ -345,7 +345,7 @@ open build/Jeonsa.app
 <details>
 <summary><strong>맥 밖으로 나가는 것이 있나요?</strong></summary>
 
-오디오도 글도 나가지 않습니다. Jeonsa에는 서버, 계정, 사용 통계, 오류 수집이 없고, 앱은 스스로 어떤 네트워크 요청도 하지 않습니다. 예외 하나는 macOS의 몫입니다. 어떤 언어를 처음 쓸 때 시스템이 Apple의 음성 모델을 내려받습니다.
+오디오도 글도 나가지 않습니다. Jeonsa에는 서버, 계정, 사용 통계, 오류 수집이 없고, 앱이 하는 네트워크 요청은 업데이트 확인 하나뿐입니다. GitHub에서 릴리스 목록을 내려받을 뿐, 사용자나 전사 내용에 관한 것은 아무것도 보내지 않습니다. 설정에서 *Update automatically*를 끄면 이것도 멈춥니다. 다른 예외는 macOS의 몫입니다. 어떤 언어를 처음 쓸 때 시스템이 Apple의 음성 모델을 내려받습니다.
 </details>
 
 <details>

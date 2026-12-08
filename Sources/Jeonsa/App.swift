@@ -1,11 +1,14 @@
 import AppKit
 import Combine
+import Sparkle
 import SwiftUI
 
 /// Owns the floating pill, the menu bar item and the windows, and relays lock and sleep events to the model.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = AppModel()
+    /// Checks the GitHub Releases feed and installs signed updates when Jeonsa quits, so a recording is never cut off.
+    private let updates = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var pill: NSPanel?
     private var pillContent: NSView?
     private var statusItem: NSStatusItem?
@@ -144,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add(model.showPill ? "Hide Floating Pill" : "Show Floating Pill", #selector(togglePill), to: menu)
         add("Settings…", #selector(showSettings), to: menu, key: ",")
+        menu.addItem(withTitle: "Check for Updates…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updates
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Jeonsa", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
@@ -173,7 +177,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showSettings() {
-        present("settings", title: "Jeonsa Settings", resizable: false) { SettingsView(model: model) }
+        present("settings", title: "Jeonsa Settings", resizable: false) { SettingsView(model: model, updater: updates.updater) }
     }
 
     private func present(_ key: String, title: String, resizable: Bool, @ViewBuilder content: () -> some View) {

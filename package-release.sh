@@ -25,6 +25,12 @@ staging=$(mktemp -d "$PWD/build/.release.XXXXXX")
 trap 'rm -rf "$staging"' EXIT
 app="$staging/Jeonsa.app"
 ditto build/Jeonsa.app "$app"
+# Sparkle's helpers are signed inside out with our identity, as Sparkle's docs describe, then the app around them.
+sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
+for part in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app; do
+    codesign --force --sign "$identity" --options runtime --timestamp --preserve-metadata=entitlements "$sparkle/$part"
+done
+codesign --force --sign "$identity" --options runtime --timestamp "$app/Contents/Frameworks/Sparkle.framework"
 codesign --force --sign "$identity" --options runtime --timestamp --entitlements release-entitlements.plist "$app"
 
 submission="$staging/for-notarization.zip"
@@ -46,3 +52,12 @@ xcrun stapler validate "$packaged"
 spctl --assess --type execute "$packaged"
 mv "$staging/$archive" "build/$archive"
 echo "Packaged build/$archive"
+
+# The update feed. Installed apps read it from the latest release, so attach it to every release with the zip.
+version=$(defaults read "$PWD/build/Jeonsa.app/Contents/Info" CFBundleShortVersionString)
+feed="$staging/feed"
+mkdir "$feed"
+cp "build/$archive" "$feed/"
+.build/artifacts/sparkle/Sparkle/bin/generate_appcast --download-url-prefix "https://github.com/Corados/jeonsa/releases/download/v$version/" "$feed"
+mv "$feed/appcast.xml" build/appcast.xml
+echo "Wrote build/appcast.xml for v$version"
