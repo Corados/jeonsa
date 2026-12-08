@@ -336,7 +336,7 @@ open build/Jeonsa.app
 
 > `build.sh` signs with an Apple Development certificate when one is installed. Without one the app is ad-hoc signed, and macOS may ask for the permissions again after each rebuild.
 
-**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. After it succeeds, attach `build/Jeonsa-macOS-arm64.zip` to the GitHub Release for the commit you built. Then update `version` and `sha256` in [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb) so Homebrew installs the new build.
+**Packaging a release.** On Apple silicon, install a Developer ID Application signing identity and configure a [notarytool keychain profile](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist`; installed apps update only to a higher `CFBundleVersion`. Run `./package-release.sh "Developer ID Application: NAME (TEAMID)" PROFILE`. It signs the update with the Sparkle key in your keychain (back it up with `.build/artifacts/sparkle/Sparkle/bin/generate_keys -x FILE`; without it no further update can be shipped). After it succeeds, create the GitHub Release tagged `v` plus the version and attach both `build/Jeonsa-macOS-arm64.zip` and `build/appcast.xml`. Installed copies pick it up on their own. Then update `version` and `sha256` in [`Casks/jeonsa.rb`](https://github.com/Corados/homebrew-tap/blob/main/Casks/jeonsa.rb) so Homebrew installs the new build.
 
 ---
 
@@ -345,7 +345,7 @@ open build/Jeonsa.app
 <details>
 <summary><strong>Does anything leave my Mac?</strong></summary>
 
-No audio and no text. Jeonsa has no server, no account, no analytics and no error reporting, and the app makes no network requests of its own. The one exception belongs to macOS: the first time you use a language, the system downloads Apple's speech model for it.
+No audio and no text. Jeonsa has no server, no account, no analytics and no error reporting, and the only network request the app makes is the update check: it downloads the release list from GitHub, sending nothing about you or your transcripts. Turn off *Update automatically* in Settings to stop it. The other exception belongs to macOS: the first time you use a language, the system downloads Apple's speech model for it.
 </details>
 
 <details>

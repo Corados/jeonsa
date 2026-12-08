@@ -8,6 +8,8 @@ app=build/Jeonsa.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp .build/release/Jeonsa "$app/Contents/MacOS/Jeonsa"
+ditto .build/release/Sparkle.framework "$app/Contents/Frameworks/Sparkle.framework"   # the updater
+install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/Jeonsa"
 cp Info.plist "$app/Contents/Info.plist"
 cp AppIcon.icns "$app/Contents/Resources/AppIcon.icns"   # made by icon.sh from docs/images/icon.svg
 
