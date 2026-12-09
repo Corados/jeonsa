@@ -66,10 +66,20 @@ struct SessionCheck {
         precondition(first.contains("] Me: ") && first.contains("배포하겠습니다"))
         precondition(first.contains("] Them: ") && first.contains("목요일"))
         precondition(first.components(separatedBy: "\n## ").count == 2)
+        let audio = URL(fileURLWithPath: args[1]).appendingPathComponent("recordings")
+        let old = audio.appendingPathComponent("2000-01-01")
+        try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+        for label in ["me", "them"] {
+            let saved = try FileManager.default.subpathsOfDirectory(atPath: audio.path).filter { $0.hasSuffix("-\(label).m4a") }
+            precondition(saved.count == 1, "Expected one \(label) audio file, found \(saved)")
+            let heard = try AVAudioFile(forReading: audio.appendingPathComponent(saved[0]))
+            precondition(Double(heard.length) / heard.fileFormat.sampleRate > 1, "The \(label) audio file is nearly empty")
+        }
 
         model.begin()
         try await wait("second session to start") { model.phase == .recording }
         precondition(model.entries.isEmpty)
+        precondition(!FileManager.default.fileExists(atPath: old.path), "Audio older than the keep period was not deleted")
         try await play(args[3], into: MicCapture.sink) { model.meters.mic }
         Lid.isClosed = true // Closing the lid ends the session.
         try await wait("second session to finish") { model.phase == .idle }

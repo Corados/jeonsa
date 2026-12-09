@@ -342,6 +342,9 @@ struct SettingsView: View {
                     Button("Change…") { chooseFolder(for: model) }
                     Button("Show in Finder") { NSWorkspace.shared.open(model.root) }
                 }
+                Toggle("Save audio recordings", isOn: $model.saveAudio)
+                Text("Audio goes to recordings/ beside the transcripts, about 22 MB an hour. Days older than \(Settings.keepAudioDays) are deleted; move a file elsewhere to keep it.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

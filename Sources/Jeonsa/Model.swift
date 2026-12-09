@@ -79,6 +79,114 @@ enum Settings {
         set { UserDefaults.standard.set(newValue, forKey: "showPill") }
     }
 
+    /// Keep the audio next to the transcript, so a session can be transcribed again later. On by default.
+    static var saveAudio: Bool {
+        get { UserDefaults.standard.object(forKey: "saveAudio") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "saveAudio") }
+    }
+
+    /// Days of audio to keep; older days are deleted at the start of a session. 0 keeps everything.
+    static var keepAudioDays: Int {
+        UserDefaults.standard.object(forKey: "keepAudioDays") as? Int ?? 14
+    }
+}
+
+/// Saves what one input hears to .m4a files under `recordings/YYYY-MM-DD/`. A file opens at the first sound
+/// after capture starts and is named by that wall-clock time, so transcript times line up with it. A pause
+/// or a change in the input's format starts a new file. Safe to call from any thread.
+final class AudioRecorder: @unchecked Sendable {
+    private let root: URL
+    private let label: String
+    private let lock = NSLock()
+    private var file: AVAudioFile?
+    private var format: AVAudioFormat?
+    private var broken = false
+    private static let day: DateFormatter = { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f }()
+    private static let time: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH-mm-ss"; return f }()
+
+    init(root: URL, label: String) {
+        self.root = root
+        self.label = label
+    }
+
+    func write(_ buffer: AVAudioPCMBuffer) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let format, !Self.same(format, buffer.format) { closeFile() }
+        if file == nil, !broken { file = open(for: buffer.format) }
+        guard let file else { return }
+        do {
+            try file.write(from: buffer)
+        } catch {
+            Log.write("Could not save \(label) audio: \(error.localizedDescription)")
+            closeFile()
+            broken = true   // Until the next capture start, so a failing disk does not flood the log.
+        }
+    }
+
+    func close() {
+        lock.lock()
+        closeFile()
+        broken = false
+        lock.unlock()
+    }
+
+    private func closeFile() {
+        file?.close()
+        file = nil
+        format = nil
+    }
+
+    private func open(for source: AVAudioFormat) -> AVAudioFile? {
+        let now = Date()
+        let name = "recordings/\(Self.day.string(from: now))/\(Self.time.string(from: now))-\(label).m4a"
+        let settings: [String: Any] = [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: source.sampleRate,
+            AVNumberOfChannelsKey: source.channelCount,
+            AVEncoderBitRateKey: 48_000 * Int(source.channelCount),   // About 22 MB an hour for the microphone.
+        ]
+        for base in [root, TranscriptStore.fallbackRoot] {
+            var url = base.appendingPathComponent(name)
+            // A new file within the same second (a quick pause and resume) must not overwrite the last one.
+            var n = 1
+            while FileManager.default.fileExists(atPath: url.path) {
+                n += 1
+                url = base.appendingPathComponent(name.replacingOccurrences(of: ".m4a", with: "-\(n).m4a"))
+            }
+            do {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                let opened = try AVAudioFile(forWriting: url, settings: settings, commonFormat: source.commonFormat,
+                                             interleaved: source.isInterleaved)
+                format = source
+                return opened
+            } catch {
+                Log.write("Could not create \(url.path): \(error.localizedDescription)")
+            }
+        }
+        broken = true
+        return nil
+    }
+
+    private static func same(_ a: AVAudioFormat, _ b: AVAudioFormat) -> Bool {
+        a.sampleRate == b.sampleRate && a.channelCount == b.channelCount
+            && a.commonFormat == b.commonFormat && a.isInterleaved == b.isInterleaved
+    }
+
+    /// Deletes day folders in `recordings/` older than `days` days. Leaves anything else in the folder alone.
+    static func deleteOld(in root: URL, keepingDays days: Int) {
+        guard days > 0, let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Calendar.current.startOfDay(for: Date())) else { return }
+        let folder = root.appendingPathComponent("recordings")
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] {
+            guard let date = day.date(from: name), date < cutoff else { continue }
+            do {
+                try FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+                Log.write("Deleted audio from \(name)")
+            } catch {
+                Log.write("Could not delete audio from \(name): \(error.localizedDescription)")
+            }
+        }
+    }
 }
 
 /// One line of the transcript, as shown in the transcript window.
@@ -201,6 +309,13 @@ final class AppModel: ObservableObject {
     @Published var showPill = Settings.showPill {
         didSet { Settings.showPill = showPill }
     }
+    @Published var saveAudio = Settings.saveAudio {
+        didSet {
+            guard saveAudio != oldValue else { return }
+            Settings.saveAudio = saveAudio
+            restart()
+        }
+    }
 
     /// How many transcript lines the window keeps. The files on disk hold everything.
     private static let shownEntries = 300
@@ -212,6 +327,7 @@ final class AppModel: ObservableObject {
     private let system = SystemCapture()
     private var me: Transcriber?
     private var them: Transcriber?
+    private var recorders: [AudioRecorder] = []
     private var timer: Timer?
     private var ticks = 0
     private var lidOpenSeen = false
@@ -347,6 +463,7 @@ final class AppModel: ObservableObject {
                 Log.write("Could not prepare the save folder: \(error.localizedDescription)")
                 notice = fallbackNotice
             }
+            AudioRecorder.deleteOld(in: root, keepingDays: Settings.keepAudioDays)
             phase = .recording
             timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.tick() }
@@ -501,10 +618,22 @@ final class AppModel: ObservableObject {
         guard let me else { return }
         let feed = feed
         applySwitches()
-        try mic.start { buffer in if feed.mic { me.feed(buffer) } }
+        // Audio is saved only while it is being transcribed, so call audio stays out of the files outside calls.
+        let micAudio = saveAudio ? AudioRecorder(root: root, label: "me") : nil
+        let systemAudio = saveAudio && them != nil ? AudioRecorder(root: root, label: "them") : nil
+        recorders = [micAudio, systemAudio].compactMap { $0 }
+        try mic.start { buffer in
+            guard feed.mic else { return }
+            me.feed(buffer)
+            micAudio?.write(buffer)
+        }
         guard let them else { return }
         do {
-            try system.start { buffer in if feed.system { them.feed(buffer) } }
+            try system.start { buffer in
+                guard feed.system else { return }
+                them.feed(buffer)
+                systemAudio?.write(buffer)
+            }
             Log.write("Capturing the microphone and system audio")
         } catch {
             Log.write("System audio capture failed: \(error.localizedDescription)")
@@ -516,6 +645,8 @@ final class AppModel: ObservableObject {
     private func stopCaptures() {
         mic.stop()
         system.stop()
+        for recorder in recorders { recorder.close() }
+        recorders = []
         me?.flush()
         them?.flush()
         meters.mic = -120

@@ -189,6 +189,7 @@ flowchart LR
 - **Start or stop recording** with the button on the pill or the waveform icon in the menu bar. Click outside the waveform menu to dismiss it. Stop clears the live conversation and saves the last words to the daily file.
 - **See the live transcript** with the pill's second button. It reads like a conversation: your words on the right in blue, the other side on the left, each speaker in their own colour.
 - **Find the saved conversation** by clicking the filename at the top of the transcript window. The microphone and system audio meters are visible there even before recording starts.
+- **Audio** is saved beside the transcripts in `recordings/<date>/`, as `<time>-me.m4a` (microphone) and `<time>-them.m4a` (call audio), about 22 MB an hour. Day folders older than 14 days are deleted, so move a file elsewhere to keep it. Transcribe one again with `Jeonsa --file <file>.m4a --languages ko-KR`, or turn saving off with *Save audio recordings* in Settings.
 - **Open Settings** from the menu bar icon or by right-clicking the pill: languages, call audio, save folder, and whether the pill is shown.
 - **Open at login** is on while *Record automatically* is on, so recording starts as soon as you open the Mac. To open Jeonsa at login without recording, turn off *Record automatically* and keep *Open Jeonsa when you log in*. Jeonsa must be in Applications; Homebrew already puts it there.
 - **Quit** from the menu bar icon.
