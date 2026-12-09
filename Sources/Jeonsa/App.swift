@@ -152,7 +152,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add("Stop Recording", #selector(stop), to: menu)
         }
         add("Show Transcript", #selector(showTranscript), to: menu)
-        add("Open Transcripts Folder", #selector(openFolder), to: menu)
+        add("Open Jeonsa Folder", #selector(openFolder), to: menu)
         menu.addItem(.separator())
         add(model.showPill ? "Hide Floating Pill" : "Show Floating Pill", #selector(togglePill), to: menu)
         add("Settings…", #selector(showSettings), to: menu, key: ",")
@@ -169,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func stop() { model.stop() }
 
-    @objc private func openFolder() { NSWorkspace.shared.open(model.transcriptFile.deletingLastPathComponent()) }
+    @objc private func openFolder() { NSWorkspace.shared.open(model.folder) }
 
     @objc private func togglePill() {
         model.showPill.toggle()
