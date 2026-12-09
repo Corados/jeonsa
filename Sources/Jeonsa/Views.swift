@@ -190,7 +190,7 @@ struct TranscriptView: View {
             } else if model.phase == .failed {
                 Button("End Session") { model.stop() }
             }
-            Button("Show in Finder") { NSWorkspace.shared.open(model.transcriptFile.deletingLastPathComponent()) }
+            Button("Show in Finder") { NSWorkspace.shared.open(model.folder) }
             Spacer()
             Text(model.languageSummary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }

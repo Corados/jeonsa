@@ -378,6 +378,9 @@ final class AppModel: ObservableObject {
 
     var transcriptFile: URL { lastSavedFile ?? store.file(for: Date()) }
 
+    /// The folder holding transcripts/ and recordings/, including the fallback folder when that is in use.
+    var folder: URL { transcriptFile.deletingLastPathComponent().deletingLastPathComponent() }
+
     // MARK: Lifecycle
 
     /// Starts a new recording session. Called when the user presses start.
